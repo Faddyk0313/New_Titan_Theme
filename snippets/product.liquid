@@ -210,7 +210,8 @@
 
                       {% if page != blank %}
                         <div class='rte rte--page'>
-                          {{ page.content }}
+                          {%- comment -%} TBG custom code: page content w/ product placeholders {%- endcomment -%}
+                          {% render 'tbg-page-content', page: page, product: product %}
                         </div>
                       {% endif %}
 

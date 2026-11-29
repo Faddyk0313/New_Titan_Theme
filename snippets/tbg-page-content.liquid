@@ -1,0 +1,29 @@
+{%- comment -%}
+  TBG custom code: outputs page.content with product placeholders replaced.
+  Placeholders (used in "Youth Baselayer Size chart New" page HTML):
+    [[tbg_model_image]] -> 2nd product image URL (falls back to featured image)
+    [[tbg_model_alt]]   -> that image's alt / product title
+    [[tbg_model_text]]  -> product.metafields.custom.size_guide_model_text (newlines -> <br>)
+
+  Usage: {% render 'tbg-page-content', page: page, product: product %}
+{%- endcomment -%}
+{%- liquid
+  assign tbg_content = page.content
+
+  if tbg_content contains '[[tbg_'
+    assign tbg_media = product.media[1] | default: product.featured_media
+    assign tbg_img_url = ''
+    assign tbg_img_alt = product.title | escape
+    if tbg_media != blank
+      assign tbg_img_url = tbg_media.preview_image | image_url: width: 800
+      if tbg_media.alt != blank
+        assign tbg_img_alt = tbg_media.alt | escape
+      endif
+    endif
+
+    assign tbg_model_text = product.metafields.custom.size_guide_model_text.value | escape | newline_to_br
+
+    assign tbg_content = tbg_content | replace: '[[tbg_model_image]]', tbg_img_url | replace: '[[tbg_model_alt]]', tbg_img_alt | replace: '[[tbg_model_text]]', tbg_model_text
+  endif
+-%}
+{{ tbg_content }}
