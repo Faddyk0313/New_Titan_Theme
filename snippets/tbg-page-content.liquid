@@ -23,7 +23,56 @@
       endif
     endif
 
-    assign tbg_model_text = product.metafields.custom.size_guide_model_text.value | escape | newline_to_br
+    # TBG custom code: model text -> first paragraph (until blank line) bold, rest normal.
+    # No blank line in metafield = only first line bold.
+    assign tbg_model_lines = product.metafields.custom.size_guide_model_text.value | strip | escape | newline_to_br | split: '<br />'
+    assign tbg_has_blank = false
+    for tbg_line in tbg_model_lines
+      assign tbg_line_clean = tbg_line | strip
+      if tbg_line_clean == blank
+        assign tbg_has_blank = true
+        break
+      endif
+    endfor
+
+    assign tbg_bold = ''
+    assign tbg_rest = ''
+    assign tbg_in_bold = true
+    for tbg_line in tbg_model_lines
+      assign tbg_line_clean = tbg_line | strip
+      if tbg_in_bold
+        if tbg_line_clean == blank
+          assign tbg_in_bold = false
+          continue
+        endif
+        if tbg_bold != blank
+          assign tbg_bold = tbg_bold | append: '<br>'
+        endif
+        assign tbg_bold = tbg_bold | append: tbg_line_clean
+        if tbg_has_blank == false
+          assign tbg_in_bold = false
+        endif
+      else
+        if tbg_line_clean == blank
+          if tbg_rest != blank
+            assign tbg_rest = tbg_rest | append: '<br>'
+          endif
+          continue
+        endif
+        if tbg_rest != blank
+          assign tbg_rest = tbg_rest | append: '<br>'
+        endif
+        assign tbg_rest = tbg_rest | append: tbg_line_clean
+      endif
+    endfor
+
+    assign tbg_model_text = ''
+    if tbg_bold != blank
+      assign tbg_model_text = '<div class="tbg-sg__model-bold">' | append: tbg_bold | append: '</div>'
+    endif
+    if tbg_rest != blank
+      assign tbg_model_text = tbg_model_text | append: '<div class="tbg-sg__model-rest">' | append: tbg_rest | append: '</div>'
+    endif
 
     assign tbg_content = tbg_content | replace: '[[tbg_model_image]]', tbg_img_url | replace: '[[tbg_model_alt]]', tbg_img_alt | replace: '[[tbg_model_text]]', tbg_model_text
   endif
