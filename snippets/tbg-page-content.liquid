@@ -4,6 +4,8 @@
     [[tbg_model_image]] -> 2nd product image URL (falls back to featured image)
     [[tbg_model_alt]]   -> that image's alt / product title
     [[tbg_model_text]]  -> product.metafields.custom.size_guide_model_text (newlines -> <br>)
+    [[tbg_pill_attributes]] / [[tbg_pill_generation]] / [[tbg_product_title]]
+                        -> snippets/tbg-product-pill.liquid (same as battlegear card)
 
   Usage: {% render 'tbg-page-content', page: page, product: product %}
 {%- endcomment -%}
@@ -26,4 +28,13 @@
     assign tbg_content = tbg_content | replace: '[[tbg_model_image]]', tbg_img_url | replace: '[[tbg_model_alt]]', tbg_img_alt | replace: '[[tbg_model_text]]', tbg_model_text
   endif
 -%}
+{%- comment -%} TBG custom code: pill + title, same sources as product-card-battlegear {%- endcomment -%}
+{%- if tbg_content contains '[[tbg_pill_' or tbg_content contains '[[tbg_product_title]]' -%}
+  {%- capture tbg_pill_attributes -%}{% render 'tbg-product-pill', product: product, part: 'attributes' %}{%- endcapture -%}
+  {%- capture tbg_pill_generation -%}{% render 'tbg-product-pill', product: product, part: 'generation' %}{%- endcapture -%}
+  {%- capture tbg_product_title -%}{% render 'tbg-product-pill', product: product, part: 'title' %}{%- endcapture -%}
+  {%- liquid
+    assign tbg_content = tbg_content | replace: '[[tbg_pill_attributes]]', tbg_pill_attributes | replace: '[[tbg_pill_generation]]', tbg_pill_generation | replace: '[[tbg_product_title]]', tbg_product_title
+  -%}
+{%- endif -%}
 {{ tbg_content }}

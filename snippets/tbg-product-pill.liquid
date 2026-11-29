@@ -1,0 +1,86 @@
+{%- comment -%}
+  TBG custom code
+  Outputs ONE text value for the product's attribute pill / title, using the
+  same sources + fallbacks as snippets/product-card-battlegear.liquid:
+
+    part: 'attributes' -> custom.card_attributes, else "<YOUTH|SENIOR> | CUT-RESISTANT"
+                          (age from youth/senior tag, CUT-RESISTANT if in title)
+    part: 'generation' -> custom.card_generation, else `generation:<n>` tag -> "GEN_3"
+    part: 'title'      -> product.type upcased, else title minus " - colourway"
+
+  Usage (capture to get the value):
+    {%- capture x -%}{% render 'tbg-product-pill', product: product, part: 'attributes' %}{%- endcapture -%}
+{%- endcomment -%}
+{%- liquid
+  assign ns = card_namespace | default: 'custom'
+  assign mf = product.metafields[ns]
+
+  case part
+    when 'attributes'
+      assign out = mf.card_attributes.value | default: mf.card_attributes
+      if out == blank
+        assign tag_age = blank
+        for tag in product.tags
+          assign tag_downcase = tag | downcase | strip
+          if tag_downcase == 'youth' or tag_downcase == 'senior'
+            assign tag_age = tag_downcase
+          endif
+        endfor
+
+        assign descriptor = blank
+        assign title_downcase = product.title | downcase
+        if title_downcase contains 'cut-resistant'
+          assign descriptor = 'CUT-RESISTANT'
+        endif
+
+        assign out = ''
+        if tag_age != blank
+          assign out = tag_age | upcase
+        endif
+        if descriptor != blank
+          if out != blank
+            assign out = out | append: ' | ' | append: descriptor
+          else
+            assign out = descriptor
+          endif
+        endif
+      endif
+
+    when 'generation'
+      assign out = mf.card_generation.value | default: mf.card_generation
+      if out == blank
+        assign tag_generation = blank
+        for tag in product.tags
+          assign tag_downcase = tag | downcase | strip
+          if tag_downcase contains 'generation:'
+            assign tag_generation = tag_downcase | split: 'generation:' | last | strip
+          endif
+        endfor
+
+        if tag_generation != blank
+          assign generation_number = tag_generation
+          if generation_number contains '.'
+            assign generation_pieces = generation_number | split: '.'
+            if generation_pieces[1] == '0'
+              assign generation_number = generation_pieces[0]
+            else
+              assign generation_number = generation_pieces | join: '_'
+            endif
+          endif
+          assign out = 'GEN_' | append: generation_number
+        endif
+      endif
+
+    when 'title'
+      assign out = product.type | upcase
+      if out == blank
+        assign out = product.title
+        if product.title contains ' - '
+          assign title_pieces = product.title | split: ' - '
+          assign title_piece_count = title_pieces.size | minus: 1
+          assign out = title_pieces | slice: 0, title_piece_count | join: ' - '
+        endif
+      endif
+  endcase
+-%}
+{{- out | strip | escape -}}
