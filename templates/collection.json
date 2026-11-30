@@ -321,6 +321,7 @@
         "age_option_8bxijR",
         "age_option_UmmA6i"
       ],
+      "disabled": true,
       "name": "Products with age toggle",
       "settings": {
         "heading": "Shop Battlegear",
@@ -410,7 +411,6 @@
     },
     "products": {
       "type": "products",
-      "disabled": true,
       "settings": {
         "img_ratio": "square",
         "img_ratio_resize": "fit",
