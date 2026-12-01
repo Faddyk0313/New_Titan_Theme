@@ -2,6 +2,7 @@
   TBG custom code: outputs page.content with product placeholders replaced.
   Placeholders (used in "Youth Baselayer Size chart New" page HTML):
     [[tbg_model_image]] -> 2nd product image URL (falls back to featured image)
+    [[tbg_model_image_3]] -> 3rd product image URL instead (rinkwear pages)
     [[tbg_model_alt]]   -> that image's alt / product title
     [[tbg_model_text]]  -> product.metafields.custom.size_guide_model_text (newlines -> <br>)
     [[tbg_pill_attributes]] / [[tbg_pill_generation]] / [[tbg_product_title]]
@@ -13,7 +14,12 @@
   assign tbg_content = page.content
 
   if tbg_content contains '[[tbg_'
-    assign tbg_media = product.media[1] | default: product.featured_media
+    # TBG custom code: [[tbg_model_image_3]] (rinkwear pages) = 3rd media, else 2nd
+    if tbg_content contains '[[tbg_model_image_3]]'
+      assign tbg_media = product.media[2] | default: product.featured_media
+    else
+      assign tbg_media = product.media[1] | default: product.featured_media
+    endif
     assign tbg_img_url = ''
     assign tbg_img_alt = product.title | escape
     if tbg_media != blank
@@ -74,7 +80,7 @@
       assign tbg_model_text = tbg_model_text | append: '<div class="tbg-sg__model-rest">' | append: tbg_rest | append: '</div>'
     endif
 
-    assign tbg_content = tbg_content | replace: '[[tbg_model_image]]', tbg_img_url | replace: '[[tbg_model_alt]]', tbg_img_alt | replace: '[[tbg_model_text]]', tbg_model_text
+    assign tbg_content = tbg_content | replace: '[[tbg_model_image]]', tbg_img_url | replace: '[[tbg_model_image_3]]', tbg_img_url | replace: '[[tbg_model_alt]]', tbg_img_alt | replace: '[[tbg_model_text]]', tbg_model_text
   endif
 -%}
 {%- comment -%} TBG custom code: pill + title, same sources as product-card-battlegear {%- endcomment -%}
