@@ -13,9 +13,98 @@
 {%- liquid
   assign tbg_content = page.content
 
+  # TBG custom code: dynamic multi-chart page.
+  # Blocks: <!--tbg-chart:TYPE-AGE--> ... <!--/tbg-chart-->  (TYPE = product.type handle, AGE = youth|senior)
+  #         <!--tbg-chart:default--> ... <!--/tbg-chart-->   (shown when nothing matches; keep it last)
+  # Age = title prefix "YTH "/"SR ", else Youth/Senior tag. Unknown age (product sells both) = all
+  # blocks of that type + YTH/SR toggle (<!--tbg-age-toggle--> ... <!--/tbg-age-toggle-->).
+  if tbg_content contains '<!--tbg-chart:'
+    assign tbg_type_dash = product.type | handleize | append: '-'
+
+    assign tbg_age = ''
+    assign tbg_title_up = product.title | upcase
+    assign tbg_t4 = tbg_title_up | slice: 0, 4
+    assign tbg_t3 = tbg_title_up | slice: 0, 3
+    if tbg_t4 == 'YTH '
+      assign tbg_age = 'youth'
+    elsif tbg_t3 == 'SR '
+      assign tbg_age = 'senior'
+    else
+      assign tbg_has_y = false
+      assign tbg_has_s = false
+      for tbg_tag in product.tags
+        assign tbg_tag_d = tbg_tag | downcase | strip
+        if tbg_tag_d == 'youth'
+          assign tbg_has_y = true
+        elsif tbg_tag_d == 'senior'
+          assign tbg_has_s = true
+        endif
+      endfor
+      if tbg_has_y and tbg_has_s == false
+        assign tbg_age = 'youth'
+      elsif tbg_has_s and tbg_has_y == false
+        assign tbg_age = 'senior'
+      endif
+    endif
+
+    # TBG custom code: default visible age when both shown = selected variant's size prefix
+    assign tbg_active_age = tbg_age
+    if tbg_active_age == ''
+      assign tbg_active_age = 'youth'
+      assign tbg_var_title = product.selected_or_first_available_variant.title | upcase
+      if tbg_var_title contains 'SR'
+        assign tbg_active_age = 'senior'
+      endif
+    endif
+
+    assign tbg_parts = tbg_content | split: '<!--tbg-chart:'
+    assign tbg_out = tbg_parts[0]
+    assign tbg_matched = 0
+    for tbg_part in tbg_parts offset: 1
+      assign tbg_key_raw = tbg_part | split: '-->' | first
+      assign tbg_key = tbg_key_raw | strip
+      assign tbg_after = tbg_part | remove_first: tbg_key_raw | remove_first: '-->'
+      assign tbg_seg = tbg_after | split: '<!--/tbg-chart-->'
+      assign tbg_inner = tbg_seg[0]
+      assign tbg_tail = ''
+      if tbg_seg.size > 1
+        assign tbg_tail = tbg_seg[1]
+      endif
+
+      if tbg_key == 'default'
+        if tbg_matched == 0
+          assign tbg_out = tbg_out | append: tbg_inner
+        endif
+      else
+        assign tbg_key_type = tbg_key | slice: 0, tbg_type_dash.size
+        if tbg_key_type == tbg_type_dash
+          assign tbg_blk_age = tbg_key | remove_first: tbg_type_dash
+          if tbg_age == '' or tbg_blk_age == tbg_age
+            assign tbg_matched = tbg_matched | plus: 1
+            assign tbg_out = tbg_out | append: '<div class="tbg-sg__age-block" data-age="' | append: tbg_blk_age | append: '">' | append: tbg_inner | append: '</div>'
+          endif
+        endif
+      endif
+      assign tbg_out = tbg_out | append: tbg_tail
+    endfor
+
+    # TBG custom code: only one chart -> no YTH/SR toggle, show that chart
+    if tbg_matched < 2
+      assign tbg_toggle_parts = tbg_out | split: '<!--tbg-age-toggle-->'
+      if tbg_toggle_parts.size > 1
+        assign tbg_toggle_end = tbg_toggle_parts[1] | split: '<!--/tbg-age-toggle-->'
+        assign tbg_out = tbg_toggle_parts[0] | append: tbg_toggle_end[1]
+      endif
+      if tbg_age != ''
+        assign tbg_active_age = tbg_age
+      endif
+    endif
+    assign tbg_content = tbg_out | replace: '[[tbg_age_active]]', tbg_active_age
+  endif
+
   if tbg_content contains '[[tbg_'
-    # TBG custom code: [[tbg_model_image_3]] (rinkwear pages) = 3rd media, else 2nd
-    if tbg_content contains '[[tbg_model_image_3]]'
+    # TBG custom code: [[tbg_model_image_3]] / [[tbg_use_image_3]] (rinkwear) = 3rd media, else 2nd
+    if tbg_content contains '[[tbg_model_image_3]]' or tbg_content contains '[[tbg_use_image_3]]'
       assign tbg_media = product.media[2] | default: product.featured_media
     else
       assign tbg_media = product.media[1] | default: product.featured_media
@@ -80,7 +169,7 @@
       assign tbg_model_text = tbg_model_text | append: '<div class="tbg-sg__model-rest">' | append: tbg_rest | append: '</div>'
     endif
 
-    assign tbg_content = tbg_content | replace: '[[tbg_model_image]]', tbg_img_url | replace: '[[tbg_model_image_3]]', tbg_img_url | replace: '[[tbg_model_alt]]', tbg_img_alt | replace: '[[tbg_model_text]]', tbg_model_text
+    assign tbg_content = tbg_content | replace: '[[tbg_model_image]]', tbg_img_url | replace: '[[tbg_model_image_3]]', tbg_img_url | remove: '[[tbg_use_image_3]]' | replace: '[[tbg_model_alt]]', tbg_img_alt | replace: '[[tbg_model_text]]', tbg_model_text
   endif
 -%}
 {%- comment -%} TBG custom code: pill + title, same sources as product-card-battlegear {%- endcomment -%}
