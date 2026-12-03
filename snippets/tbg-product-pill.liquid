@@ -26,6 +26,17 @@
             assign tag_age = tag_downcase
           endif
         endfor
+        # TBG custom code: no age tag -> use "YTH "/"SR " title prefix
+        if tag_age == blank
+          assign title_up = product.title | upcase
+          assign title_p4 = title_up | slice: 0, 4
+          assign title_p3 = title_up | slice: 0, 3
+          if title_p4 == 'YTH '
+            assign tag_age = 'youth'
+          elsif title_p3 == 'SR '
+            assign tag_age = 'senior'
+          endif
+        endif
 
         assign descriptor = blank
         assign title_downcase = product.title | downcase
