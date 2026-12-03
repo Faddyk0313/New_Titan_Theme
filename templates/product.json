@@ -76,6 +76,7 @@
         },
         "siblings_reazXh": {
           "type": "siblings",
+          "disabled": true,
           "settings": {
             "show_in_quick_view": true,
             "label": "COLOR",
@@ -95,7 +96,7 @@
         "variant_picker": {
           "type": "variant_picker",
           "settings": {
-            "option_type": "dropdown-solid",
+            "option_type": "button-solid",
             "show_swatches": false,
             "primary_swatch_option_type": "variant-images",
             "secondary_swatch_option_type": "swatches",
