@@ -14743,6 +14743,8 @@ s .slideshow .image-banner__content-wrap,
     auto-fit,
     var(--gsc-product-section-swatch-width)
   );
+  /* TBG CUSTOM CODE */
+  padding-inline: 0;
   gap: 1.2rem;
 }
 .product-media-grid {
