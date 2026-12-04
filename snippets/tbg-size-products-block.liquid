@@ -1,0 +1,393 @@
+{%- comment -%}
+  TBG custom code
+  PDP block "Size-based products" (block type `tbg_size_products`, rendered from snippets/product-info.liquid).
+  Shows the other products that are available in the size selected in the variant picker; the
+  product of the page comes first with a flashpoint line under it.
+
+  Logic ported 1:1 from the old theme's `related_size_products` block (sections/main-product.liquid):
+    - product source, in priority order:
+        1. curated list in metafield custom.product_variations (ignored for factory mistakes)
+        2. factory mistakes  (tag "factory mistakes" or collection 370575081650) -> that collection
+        3. drinkwear         (collection 353886994610)                          -> that collection
+        4. template "rinkwear-feb-2025"                                         -> collection by product type
+        5. the block's collection setting
+    - order: current product, then (neck guard PDP) neck guards only,
+      else other products followed by "last chance" (collection 343124541618) products
+    - client side: show only products offering the selected size (ranges like SR-SM/MD match too),
+      mark the current product sold out when its selected size is, point every link at the variant
+      of the shopper's size (localStorage `userSize`).
+  Styles: snippets/tbg-product-page-styles.liquid
+{%- endcomment -%}
+{%- liquid
+  assign options = block.settings
+  assign swatch_size = options.swatch_size | default: 4
+  assign swatch_shape = options.swatch_shape | default: 'square'
+
+  assign title_parts = product.title | split: ' - '
+  assign color_in_title = title_parts | last
+  assign current_color = product.metafields.sibling.color.value | default: color_in_title
+
+  assign is_factory_mistakes = false
+  for tag in product.tags
+    assign tag_down = tag | downcase
+    if tag_down == 'factory mistakes'
+      assign is_factory_mistakes = true
+      break
+    endif
+  endfor
+
+  assign factory_mistakes_collection = blank
+  assign drinkwear_collection = blank
+  for col in product.collections
+    if col.id == 370575081650
+      assign is_factory_mistakes = true
+      assign factory_mistakes_collection = col
+    endif
+    if col.id == 353886994610
+      assign drinkwear_collection = col
+    endif
+  endfor
+
+  assign curated_related_products = product.metafields.custom.product_variations.value
+  if is_factory_mistakes
+    assign curated_related_products = blank
+  endif
+
+  assign items_markup = ''
+
+  if curated_related_products != blank
+    for prod in curated_related_products
+      assign is_current = false
+      if prod.id == product.id
+        assign is_current = true
+      endif
+
+      capture prod_item
+        render 'tbg-size-products-item', prod: prod, is_current: is_current, in_stock_only: true, swatch_shape: swatch_shape
+      endcapture
+
+      assign items_markup = items_markup | append: prod_item
+    endfor
+
+  elsif is_factory_mistakes or drinkwear_collection != blank or options.collection != blank
+    assign target_collection = options.collection
+
+    if is_factory_mistakes
+      if factory_mistakes_collection != blank
+        assign target_collection = factory_mistakes_collection
+      else
+        assign target_collection = collections['factory-mistakes']
+      endif
+    endif
+
+    if is_factory_mistakes == false and drinkwear_collection != blank
+      assign target_collection = drinkwear_collection
+    endif
+
+    if is_factory_mistakes == false and drinkwear_collection == blank and product.template_suffix == 'rinkwear-feb-2025'
+      case product.type
+        when 'Hat'
+          assign target_collection = collections['hats']
+        when 'Hoodie'
+          assign target_collection = collections['graphic-yth-hoodie']
+        when 'Short'
+          assign target_collection = collections['shorts']
+        when 'Tee'
+          assign target_collection = collections['graphic-yth-tee']
+      endcase
+    endif
+
+    comment
+      Old theme switched to neck-guard-only items through the neck guard templates
+      (`neck-guards`, `neckguard-3-0`). This theme has no such templates, so the product type is checked too.
+    endcomment
+    assign is_neckguard_page = false
+    if product.template_suffix == 'neck-guards' or product.template_suffix == 'neckguard-3-0' or product.type contains 'Neck Guard'
+      assign is_neckguard_page = true
+    endif
+  endif
+-%}
+
+{%- if target_collection -%}
+  {%- liquid
+    capture current_item
+      render 'tbg-size-products-item', prod: product, is_current: true, in_stock_only: false, swatch_shape: swatch_shape
+    endcapture
+
+    assign neckguard_items = ''
+    assign other_items = ''
+    assign last_chance_items = ''
+    assign last_chance_collection_id = 343124541618
+  -%}
+
+  {%- paginate target_collection.products by 300 -%}
+    {%- for prod in target_collection.products -%}
+      {%- if prod.id != product.id -%}
+        {%- capture prod_item -%}
+          {%- render 'tbg-size-products-item', prod: prod, is_current: false, in_stock_only: true, swatch_shape: swatch_shape -%}
+        {%- endcapture -%}
+
+        {%- if prod_item != blank -%}
+          {%- liquid
+            assign is_last_chance = false
+            for product_collection in prod.collections
+              if product_collection.id == last_chance_collection_id
+                assign is_last_chance = true
+                break
+              endif
+            endfor
+
+            if prod.type contains 'Neck Guard'
+              assign neckguard_items = neckguard_items | append: prod_item
+            elsif is_last_chance
+              assign last_chance_items = last_chance_items | append: prod_item
+            else
+              assign other_items = other_items | append: prod_item
+            endif
+          -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endpaginate -%}
+
+  {%- liquid
+    assign items_markup = current_item
+    if is_neckguard_page
+      assign items_markup = items_markup | append: neckguard_items
+    else
+      assign items_markup = items_markup | append: other_items | append: last_chance_items
+    endif
+  -%}
+{%- endif -%}
+
+{%- if items_markup != blank -%}
+  <tbg-size-products
+    data-product-block='{{ block.id }}'
+    class='product-variant-picker tbg-size-products theme-with-size{{ swatch_size }}-swatch-in-product-section'
+    data-selected-size='{{ product.options_by_name['size'].selected_value | escape }}'
+    {{ block.shopify_attributes }}
+  >
+    {%- if options.heading != blank -%}
+      <div class='product-variant-picker__option-label'>
+        <span class='heading-font-family tbg-option-name'>{{ options.heading | escape }}:</span>
+        <span class='tbg-option-value'>{{ current_color | escape }}</span>
+      </div>
+    {%- endif -%}
+
+    <ul class='image-swatches product-variant-picker__image-swatches tbg-size-products__list' role='list'>
+      {{- items_markup -}}
+    </ul>
+
+    {%- comment -%} Old theme: window.variantAvailability - kept per block instead of global {%- endcomment -%}
+    <script type='application/json' data-tbg-variant-availability>
+      {
+        {%- for variant in product.variants -%}
+          {{ variant.title | json }}: {
+            "available": {% if variant.inventory_quantity > 0 %}true{% else %}false{% endif %},
+            "inventoryPolicy": {{ variant.inventory_policy | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      }
+    </script>
+  </tbg-size-products>
+
+  <script>
+    (() => {
+      if (customElements.get('tbg-size-products')) return;
+
+      const ITEM_SELECTOR = '[data-tbg-related-product]';
+      const LINK_SELECTOR = '[data-tbg-related-link]';
+
+      function toSafeString(value) {
+        if (typeof value === 'string') return value;
+        if (value == null) return '';
+        return String(value);
+      }
+
+      function isSizeInput(el) {
+        return !!(
+          el &&
+          el.matches &&
+          el.matches('variant-picker input[type="radio"]') &&
+          toSafeString(el.name).toLowerCase().startsWith('size-')
+        );
+      }
+
+      // Old theme: matchesSelectedSize (range "SR-SM/MD" matches its first size and vice versa)
+      function matchesSelectedSize(size, selectedSize) {
+        size = toSafeString(size);
+        selectedSize = toSafeString(selectedSize);
+
+        if (size === selectedSize) return true;
+
+        if (!selectedSize.includes('/')) {
+          if (size.includes('/')) {
+            const rangeParts = size.split('/');
+            return rangeParts[0] === selectedSize;
+          }
+        }
+
+        if (selectedSize.includes('/')) {
+          const selectedParts = selectedSize.split('/');
+          return size === selectedParts[0];
+        }
+
+        return false;
+      }
+
+      // Old theme: findVariantForUserSize
+      function findVariantForUserSize(variants, userSize) {
+        if (!userSize || !Array.isArray(variants)) return null;
+
+        function matchesSize(value) {
+          if (!value) return false;
+          if (value === userSize) return true;
+
+          if (userSize.includes('/')) {
+            const userParts = userSize.split('/');
+            return userParts.includes(value);
+          }
+
+          if (value.includes('/')) {
+            const parts = value.split('/');
+            const prefix = parts[0].substring(0, parts[0].lastIndexOf('-') + 1);
+            const fullSizes = parts.map((part, index) => (index === 0 ? part : prefix + part));
+            return fullSizes.includes(userSize);
+          }
+
+          return false;
+        }
+
+        return (
+          variants.find((variant) => {
+            if (!variant) return false;
+            const values =
+              Array.isArray(variant.options) && variant.options.length > 1
+                ? variant.options.map(toSafeString)
+                : [toSafeString(variant.title)];
+            return values.some(matchesSize);
+          }) || null
+        );
+      }
+
+      class TbgSizeProducts extends HTMLElement {
+        connectedCallback() {
+          // runs on load and every time the theme swaps this block after a variant change
+          this.update();
+        }
+
+        getSelectedSize() {
+          const section = this.closest('.shopify-section') || document;
+          const checked = Array.from(
+            section.querySelectorAll('variant-picker input[type="radio"]:checked')
+          ).find(isSizeInput);
+
+          if (checked && checked.value) return checked.value;
+          return this.dataset.selectedSize || null;
+        }
+
+        update() {
+          const selectedSize = this.getSelectedSize();
+          const items = this.querySelectorAll(ITEM_SELECTOR);
+
+          items.forEach((item) => {
+            if (!selectedSize) {
+              item.style.display = '';
+              return;
+            }
+
+            const availableSizes = item.getAttribute('data-available-sizes');
+            if (!availableSizes) {
+              item.style.display = 'none';
+              return;
+            }
+
+            const hasMatch = availableSizes.split(',').some((size) => matchesSelectedSize(size, selectedSize));
+            item.style.display = hasMatch ? '' : 'none';
+          });
+
+          const list = this.querySelector('.tbg-size-products__list');
+          if (list) list.scrollLeft = 0;
+
+          this.updateCurrentProductState(selectedSize);
+          items.forEach((item) => this.updateRelatedProductLink(item));
+        }
+
+        // Old theme: updateRelatedProductState - current product marked sold out in the selected size
+        updateCurrentProductState(selectedSize) {
+          const currentProd = this.querySelector('[data-current="true"]');
+          if (!currentProd) return;
+
+          if (!selectedSize) {
+            currentProd.removeAttribute('no-available');
+            return;
+          }
+
+          let availability = {};
+          try {
+            availability = JSON.parse(this.querySelector('[data-tbg-variant-availability]').textContent);
+          } catch (error) {}
+
+          const currentVariantState = availability[selectedSize];
+          const isSoldOutState = currentVariantState
+            ? !currentVariantState.available && currentVariantState.inventoryPolicy !== 'continue'
+            : false;
+
+          currentProd.toggleAttribute('no-available', isSoldOutState);
+        }
+
+        // Old theme: updateRelatedProductLink - link to the variant of the shopper's size
+        updateRelatedProductLink(item) {
+          const productUrl = toSafeString(item.getAttribute('data-tbg-product-url'));
+          const variantsNode = item.querySelector('[data-tbg-related-variants]');
+          const userSize = toSafeString(localStorage.getItem('userSize'));
+          if (!productUrl || !variantsNode || !userSize) return;
+
+          let variants = [];
+          try {
+            variants = JSON.parse(variantsNode.textContent.trim());
+          } catch (error) {
+            return;
+          }
+
+          const matchedVariant = findVariantForUserSize(variants, userSize);
+          if (!matchedVariant || !matchedVariant.id) return;
+
+          const matchedVariantId = toSafeString(matchedVariant.id);
+          if (item.dataset.tbgMatchedVariantId === matchedVariantId) return;
+
+          item.querySelectorAll(LINK_SELECTOR).forEach((link) => {
+            const href = toSafeString(link.getAttribute('href'));
+            if (!href) return;
+
+            const url = new URL(href, window.location.origin);
+            if (url.pathname !== new URL(productUrl, window.location.origin).pathname) return;
+
+            url.searchParams.set('variant', matchedVariant.id);
+            link.setAttribute('href', `${url.pathname}${url.search}${url.hash}`);
+          });
+
+          item.dataset.tbgMatchedVariantId = matchedVariantId;
+        }
+      }
+
+      customElements.define('tbg-size-products', TbgSizeProducts);
+
+      // Size picked: remember it (old theme PDP stored the first size of a range) and filter right away;
+      // the theme then swaps this block for the new variant and connectedCallback filters it again.
+      let updateFrame = null;
+      document.addEventListener('change', (event) => {
+        if (!isSizeInput(event.target)) return;
+
+        const value = toSafeString(event.target.value);
+        if (value) localStorage.setItem('userSize', value.includes('/') ? value.split('/')[0] : value);
+
+        if (updateFrame !== null) return;
+        updateFrame = requestAnimationFrame(() => {
+          updateFrame = null;
+          document.querySelectorAll('tbg-size-products').forEach((el) => el.update());
+        });
+      });
+    })();
+  </script>
+{%- endif -%}

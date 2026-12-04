@@ -1,0 +1,264 @@
+{%- comment -%}
+  TBG custom code
+  Product page (PDP) redesign styles. Rendered once from
+  snippets/product-section.liquid; every rule is scoped to `.product--page`
+  (main product section only - quick view is untouched). Overrides go through
+  the theme's own CSS variables wherever the theme exposes one.
+
+  Palette:
+    flashpoint   #D0FD00
+    black        #131417
+    lighter black #1E2126
+    arctic       #00C9FF
+    grey (text/borders on the dark panel) --tbg-grey, defined globally in
+    snippets/product-card-battlegear-styles.liquid
+{%- endcomment -%}
+{% style %}
+  .product--page{
+    --tbg-flashpoint: #d0fd00;
+    --tbg-black: #131417;
+    --tbg-lighter-black: #1e2126;
+    --tbg-arctic: #00c9ff;
+    --tbg-grey-muted: #8b949e;
+    --tbg-divider: rgba(208, 206, 207, 0.35);
+  }
+
+  /* ---------- Breadcrumb: extra space below on desktop (mobile unchanged) ---------- */
+  @media {% render 'media-queries', screen: 'md' %}{
+    .product-breadcrumbs-block{
+      padding-bottom: 1.6rem;
+    }
+  }
+
+  /* ---------- Media gallery: transparent images sit on a grey gradient ---------- */
+  .product--page [data-product-media-container] .product-media__image-wrapper,
+  .product--page [data-product-media-container] .product-thumbnail-carousel-mobile__thumb-image{
+    background: linear-gradient(45deg, #aeabac 0%, #d0cecf 50%, #f2f2f2 100%);
+  }
+  .product--page [data-product-media-container] .shape--fit .shape__target-image{
+    --gsc-product-card-media-bg-color: transparent;
+  }
+
+  /* ---------- Pill + product type + price: one tight group ---------- */
+  .product--page .tbg-pdp-title__pill{
+    margin-bottom: 0.6rem;
+  }
+  .product--page .tbg-pdp-title__pill .bg-card__pill-main,
+  .product--page .tbg-pdp-title__pill .bg-card__pill-gen{
+    padding: 0.1rem 0.8rem;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  .product--page .product__info > .tbg-pdp-title + .tbg-pdp-price{
+    margin-top: 0.4rem;
+  }
+
+  /* Price: white; on sale -> flashpoint, compare-at grey with a straight grey strike */
+  .product--page .tbg-pdp-price{
+    --gsc-product-highlight-price-color: var(--tbg-flashpoint);
+  }
+  .product--page .tbg-pdp-price .product-price__current-price,
+  .product--page .tbg-pdp-price .product-price__old-price{
+    font-size: 2rem;
+  }
+  .product--page .tbg-pdp-price .product-price__old-price,
+  .product--page .tbg-pdp-price .product-price__old-price--highlight-sale{
+    color: var(--tbg-grey);
+    text-decoration: line-through;
+    text-decoration-color: var(--tbg-grey);
+    text-decoration-thickness: 1px;
+  }
+
+  /* ---------- Size selector ---------- */
+  .product--page .product-variant-picker__option-label{
+    gap: 0.4rem;
+    font-size: 1.6rem;
+    color: var(--tbg-grey);
+  }
+  .product--page .product-variant-picker__option-label .tbg-option-name{
+    font-weight: var(--gsc-font-weight-bold, 700);
+    text-transform: uppercase;
+  }
+  .product--page .product-variant-picker__option-label .tbg-option-value{
+    font-weight: var(--gsc-font-weight-normal, 400);
+    text-transform: uppercase;
+  }
+
+  /* Size chart link: arctic, italic, icon after the label */
+  .product--page .product-variant-picker__popup-toggle{
+    color: var(--tbg-arctic);
+    font-style: italic;
+  }
+  .product--page .product-variant-picker__popup-toggle span,
+  .product--page .product-variant-picker__popup-toggle:hover span{
+    border-bottom: 0;
+  }
+  .product--page .product-variant-picker__popup-toggle:hover{
+    opacity: 0.8;
+  }
+  .product--page .product-variant-picker__popup-toggle-icon.tbg-size-chart-icon{
+    width: 1.8rem;
+    height: 1.8rem;
+    object-fit: contain;
+  }
+
+  /* Size buttons: sleek outline, transparent bg */
+  .product--page .product-variant-picker__pill-list{
+    gap: 1rem;
+  }
+  .product--page .product-variant-picker__pill-list .pill{
+    min-width: 0;
+    min-height: 0;
+    padding: 0.2rem 0.7rem;
+    color: var(--tbg-grey);
+    background: transparent;
+    border: 1px solid var(--tbg-grey);
+    font-weight: var(--gsc-font-weight-semibold, 600);
+    font-size: 1.5rem;
+    line-height: 1;
+    text-transform: uppercase;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .product--page .product-variant-picker__pill-list .pill:not(.selected):not([no-available]):hover{
+    color: #ffffff;
+    border-color: #ffffff;
+    background: transparent;
+  }
+  .product--page .product-variant-picker__pill-list .pill.selected,
+  .product--page .product-variant-picker__pill-list .pill.selected[no-available]{
+    color: var(--tbg-flashpoint);
+    border-color: var(--tbg-flashpoint);
+    background: transparent;
+  }
+
+  /* Sold out: dimmed + diagonal line inside the border (replaces the theme's horizontal one) */
+  /* not clickable: no hover, no select, diagonal line stays */
+  .product--page .product-variant-picker__pill-list .pill[no-available]{
+    pointer-events: none;
+    cursor: default;
+    opacity: 0.45;
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 0.5px),
+      currentColor calc(50% - 0.5px),
+      currentColor calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    );
+  }
+  .product--page .product-variant-picker__pill-list .pill[no-available] .pill__label::before{
+    content: none;
+  }
+
+  /* ---------- Size-based products (snippets/tbg-size-products-block.liquid) ---------- */
+  /* current product: flashpoint line below instead of the theme's selected border */
+  .product--page .tbg-size-products__item{
+    position: relative;
+    padding-bottom: 1.2rem;
+    --gsc-color-swatch-border-color: transparent;
+    --gsc-color-swatch-box-shadow: 0px 0px 0px 3px transparent inset;
+  }
+  .product--page .tbg-size-products__link{
+    display: block;
+  }
+  .product--page .tbg-size-products__item .image-swatches__item-body{
+    background-color: #ffffff;
+  }
+  .product--page .tbg-size-products__item .image-swatches__item-body-wrapper{
+    opacity: 0.75;
+    transition: opacity 0.2s ease;
+  }
+  .product--page .tbg-size-products__item:hover .image-swatches__item-body-wrapper,
+  .product--page .tbg-size-products__item.selected .image-swatches__item-body-wrapper{
+    opacity: 1;
+  }
+  .product--page .tbg-size-products__item.selected::after{
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--tbg-flashpoint);
+  }
+  /* mobile: one swipeable row (old theme carousel) */
+  @media {% render 'media-queries', screen: 'only_mobile' %}{
+    .product--page .tbg-size-products__list{
+      grid-auto-flow: column;
+      grid-template-columns: none;
+      grid-auto-columns: var(--gsc-product-section-swatch-width);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+    .product--page .tbg-size-products__list::-webkit-scrollbar{
+      display: none;
+    }
+    .product--page .tbg-size-products__item{
+      scroll-snap-align: start;
+    }
+  }
+
+  /* ---------- Add to cart: white, quantity always inside ---------- */
+  .product--page .tbg-atc{
+    position: relative;
+  }
+  .product--page .tbg-atc .product-form__btn{
+    --gsc-button-text: var(--tbg-black);
+    --gsc-button-bg-color: #ffffff;
+    --gsc-button-hover-bg-color: #ebebeb;
+    --gsc-button-border-color: #ffffff;
+    --gsc-spinner-color: var(--tbg-black);
+    justify-content: flex-start;
+    text-align: left;
+    padding-right: 12rem;
+  }
+  /* keep the hover tint while the pointer is over the quantity (a sibling of the button) */
+  .product--page .tbg-atc:hover .product-form__btn:not([disabled]){
+    background: var(--gsc-button-hover-bg-color);
+  }
+  .product--page .tbg-atc__qty{
+    position: absolute;
+    top: 0;
+    right: 1.6rem;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+  }
+  .product--page .tbg-atc__quantity{
+    width: 9.6rem;
+    color: var(--tbg-black);
+  }
+  .product--page .tbg-atc__quantity .quantity__input{
+    color: var(--tbg-black);
+    font-size: 1.8rem;
+  }
+  .product--page .tbg-atc__quantity .quantity__btn{
+    color: var(--tbg-black);
+  }
+
+  /* ---------- Official partner banner ---------- */
+  .product--page .tbg-partner-banner{
+    margin-top: var(--gsc-space-between-main-block, 3.2rem);
+  }
+  .product--page .tbg-partner-banner__image{
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ---------- Collapsibles: grey text, stronger dividers ---------- */
+  .product--page .product__info > .product-content-tab--collapsible-row{
+    color: var(--tbg-grey);
+    border-top: 1px solid var(--tbg-divider);
+    border-bottom: 1px solid var(--tbg-divider);
+  }
+  .product--page .product-content-tab--collapsible-row .product-content-tab__btn{
+    color: var(--tbg-grey);
+  }
+  .product--page .product-content-tab--collapsible-row .accordeon-plus__icon{
+    width: 1.8rem;
+    height: 1.8rem;
+    color: var(--tbg-grey);
+  }
+{% endstyle %}

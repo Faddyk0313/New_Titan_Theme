@@ -6,6 +6,11 @@
   `.section-<id>` rules are more specific, so its settings still win there.
 {%- endcomment -%}
 {% style %}
+  /* TBG custom code - shared grey (pills on cards, collection page and PDP) */
+  :root{
+    --tbg-grey: #d0cecf;
+  }
+
   .bg-card{
     --gsc-bg-card-accent: #d4ff32;
     --gsc-bg-card-muted: #8b949e;
@@ -118,7 +123,7 @@
   .bg-card__pill-main,
   .bg-card__pill-gen{
     padding: 0 5px;
-    border: 1px solid #dcdcdc;
+    border: 1px solid var(--tbg-grey); /* TBG custom code */
     font-size: 10px; /* TBG custom code - site-wide pill size (desktop) */
     font-weight: 900;
     letter-spacing: 0.04em;
@@ -128,14 +133,14 @@
   }
 
   .bg-card__pill-main{
-    color: #404040;
-    background: #dcdcdc;
+    color: #1E2126;
+    background: var(--tbg-grey); /* TBG custom code */
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .bg-card__pill-gen{
-    color: #dcdcdc;
+    color: var(--tbg-grey); /* TBG custom code */
     background: transparent;
   }
 

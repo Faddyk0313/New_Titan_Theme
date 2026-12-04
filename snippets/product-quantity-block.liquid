@@ -1,4 +1,19 @@
-{%- if product != blank -%}
+{%- comment -%}
+  TBG custom code
+  On the main product page the quantity is rendered inside the ATC button
+  (product-form-block.liquid), so this block outputs nothing there when a
+  buy_buttons block exists - two `quantity` inputs would clash.
+{%- endcomment -%}
+{%- liquid
+  assign tbg_qty_in_atc = false
+  if template.name == 'product' and sectionId contains '---MainSection'
+    assign tbg_buy_block = section.blocks | where: 'type', 'buy_buttons' | first
+    if tbg_buy_block != blank
+      assign tbg_qty_in_atc = true
+    endif
+  endif
+-%}
+{%- if product != blank and tbg_qty_in_atc == false -%}
   <div
     data-product-block='{{ block.id }}'
     class='product-quantity__wrap'

@@ -107,6 +107,9 @@
 
 {% render 'inline-css-minifier', css: css %}
 
+{%- comment -%} TBG custom code - product page redesign styles {%- endcomment -%}
+{% render 'tbg-product-page-styles' %}
+
 <script>
   try {
     window.auroraProductTags = JSON.parse('{{product.tags | split: " "}}')

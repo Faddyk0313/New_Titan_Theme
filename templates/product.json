@@ -74,6 +74,15 @@
             "image_width": 100
           }
         },
+        "tbg_size_products": {
+          "type": "tbg_size_products",
+          "settings": {
+            "heading": "Color",
+            "collection": "",
+            "swatch_shape": "square",
+            "swatch_size": 5
+          }
+        },
         "siblings_reazXh": {
           "type": "siblings",
           "disabled": true,
@@ -246,6 +255,7 @@
         "price",
         "collapsible_row",
         "siblings_reazXh",
+        "tbg_size_products",
         "variant_picker",
         "inventory_status",
         "quantity_selector",

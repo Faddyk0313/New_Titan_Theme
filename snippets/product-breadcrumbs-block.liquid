@@ -1,31 +1,86 @@
+{%- comment -%}
+  TBG custom code
+  Breadcrumb is "Collection / Colour", e.g. "Battlegear 3.0 / Black".
+
+  Collection: a product sits in many collections, so the first match in this
+  priority list wins (matched by id, so a handle rename can't break it):
+    359620378802  battlegear-3-0           3.0 baselayer + neck guard
+    343148757170  cut-resistant-baselayer  2.0 baselayer
+    341788262578  neck-guard               2.0 neck guard
+    336863428786  graphic-yth-hoodie       hoodies
+    336863396018  graphic-yth-tee          tees
+    350799888562  shorts                   shorts
+  A 2.0 neck guard (title/type contains "neck") prefers neck-guard over
+  cut-resistant-baselayer. No match -> the product's first collection, then
+  "Products" (/collections/all).
+
+  Colour: text after the last " - " in the title; no separator -> full title.
+
+  No `data-collection-link` on the link: the theme JS would otherwise swap it
+  for the last visited collection (localStorage) and undo this mapping.
+{%- endcomment -%}
+{%- liquid
+  assign tbg_crumb_ids = '359620378802,343148757170,341788262578,336863428786,336863396018,350799888562' | split: ','
+
+  assign tbg_is_neck = false
+  assign tbg_title_type = product.title | append: ' ' | append: product.type | downcase
+  if tbg_title_type contains 'neck'
+    assign tbg_is_neck = true
+  endif
+
+  assign tbg_crumb_collection = blank
+  for tbg_id in tbg_crumb_ids
+    for c in product.collections
+      assign c_id = c.id | append: ''
+      if c_id == tbg_id
+        assign tbg_crumb_collection = c
+        break
+      endif
+    endfor
+    if tbg_crumb_collection != blank
+      # 2.0 neck guard also in cut-resistant-baselayer -> prefer neck-guard
+      assign tbg_found_id = tbg_crumb_collection.id | append: ''
+      if tbg_found_id == '343148757170' and tbg_is_neck
+        for c in product.collections
+          assign c_id = c.id | append: ''
+          if c_id == '341788262578'
+            assign tbg_crumb_collection = c
+            break
+          endif
+        endfor
+      endif
+      break
+    endif
+  endfor
+
+  if tbg_crumb_collection == blank
+    assign tbg_crumb_collection = product.collections | first
+  endif
+
+  assign tbg_crumb_color = product.title
+  if product.title contains ' - '
+    assign tbg_crumb_color = product.title | split: ' - ' | last | strip
+  endif
+-%}
 <product-breadcrumbs
   class='product-general-info-block product-breadcrumbs-block body-color'
   {{ block.shopify_attributes }}
 >
-  <a
-    class='unstyled-link product-breadcrumbs-block__link'
-    href='/'
-    aria-label='{{ 'product.store_front.breadcrumb_home_link_title' | t }}'
-  >
-    {{ 'product.store_front.breadcrumb_home_link_title' | t }}
-  </a>
+  {%- if tbg_crumb_collection != blank -%}
+    <a
+      class='unstyled-link product-breadcrumbs-block__link'
+      href='{{ tbg_crumb_collection.url }}'
+      aria-label='{{ tbg_crumb_collection.title | escape }}'
+    >
+      {{- tbg_crumb_collection.title -}}
+    </a>
+  {%- else -%}
+    <a class='unstyled-link product-breadcrumbs-block__link' href='{{ routes.all_products_collection_url }}' aria-label='Products'>
+      Products
+    </a>
+  {%- endif -%}
 
   <span class='product-breadcrumbs-block__divider'> / </span>
 
-  <a
-    class='unstyled-link product-breadcrumbs-block__link'
-    href='/collections/all'
-    aria-label='Products'
-    data-collection-link
-  >
-    Products
-  </a>
-
-  {% if block.settings.show_breadcrumbs_product_title == true
-    or section.settings.show_breadcrumbs_product_title == true
-  %}
-    <span class='product-breadcrumbs-block__divider'> / </span>
-
-    <span class='product-breadcrumbs-block__product-title'>{{ product.title }}</span>
-  {% endif %}
+  <span class='product-breadcrumbs-block__product-title'>{{ tbg_crumb_color }}</span>
 </product-breadcrumbs>

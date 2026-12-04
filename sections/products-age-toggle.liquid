@@ -643,17 +643,17 @@
 
     .section-{{ section.id }} .bg-card__pill-main,
     .section-{{ section.id }} .bg-card__pill-gen{
-      border-color: {{ options.card_pill_main_color }};
+      border-color: var(--tbg-grey); /* TBG custom code - shared pill grey (was card_pill_main_color) */
       font-size: {{ options.card_pill_font_size }}px;
     }
 
     .section-{{ section.id }} .bg-card__pill-main{
       color: {{ options.card_pill_text_color }};
-      background: {{ options.card_pill_main_color }};
+      background: var(--tbg-grey); /* TBG custom code */
     }
 
     .section-{{ section.id }} .bg-card__pill-gen{
-      color: {{ options.card_pill_main_color }};
+      color: var(--tbg-grey); /* TBG custom code */
     }
 
     .section-{{ section.id }} .bg-card__title{
@@ -1688,7 +1688,7 @@
       "type": "color",
       "id": "card_pill_main_color",
       "label": "Pill colour",
-      "info": "Attribute background, attribute and generation borders, generation text.",
+      "info": "Not used: pill colour now comes from the shared --tbg-grey variable (snippets/product-card-battlegear-styles.liquid).",
       "default": "#dcdcdc"
     },
     {

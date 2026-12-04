@@ -61,6 +61,9 @@
             render 'product-timer-block', product: product, section: section, block: block, sectionId: sectionId
           when 'siblings'
             render 'product-siblings-block', product: product, section: section, block: block, sectionId: sectionId
+          # TBG custom code - other products available in the selected size
+          when 'tbg_size_products'
+            render 'tbg-size-products-block', product: product, section: section, block: block, sectionId: sectionId
           when 'promo_banner'
             render 'in-cart-banner', section: section, block: block, class: 'product-promo-banner'
         endcase

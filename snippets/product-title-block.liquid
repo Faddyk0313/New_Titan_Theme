@@ -1,12 +1,44 @@
-<div data-product-block='{{ block.id }}' class='product-general-info-block' {{ block.shopify_attributes }}>
-  {%- if sectionId contains 'MainSection' -%}
-    <h1 class='{{ block.settings.heading_size }}'>
-      {%- if product != blank -%}
-        {{ product.title }}
-      {%- else -%}
-        {{ 'product.store_front.default_title' | t }}
+{%- comment -%}
+  TBG custom code
+  Attribute pill (YOUTH | CUT-RESISTANT + GEN_3) above, then the product TYPE
+  instead of the title - same sources/fallbacks as the Battlegear product card
+  (snippets/tbg-product-pill.liquid). Pill reuses the card's `bg-card__pill*`
+  classes (global, snippets/product-card-battlegear-styles.liquid); PDP sizes
+  live in snippets/tbg-product-page-styles.liquid.
+{%- endcomment -%}
+{%- liquid
+  if product != blank
+    capture tbg_pill_attributes
+      render 'tbg-product-pill', product: product, part: 'attributes'
+    endcapture
+    capture tbg_pill_generation
+      render 'tbg-product-pill', product: product, part: 'generation'
+    endcapture
+    capture tbg_heading
+      render 'tbg-product-pill', product: product, part: 'title'
+    endcapture
+    assign tbg_pill_attributes = tbg_pill_attributes | strip
+    assign tbg_pill_generation = tbg_pill_generation | strip
+    assign tbg_heading = tbg_heading | strip
+  endif
+  if tbg_heading == blank
+    assign tbg_heading = 'product.store_front.default_title' | t
+  endif
+-%}
+<div data-product-block='{{ block.id }}' class='product-general-info-block tbg-pdp-title' {{ block.shopify_attributes }}>
+  {%- if tbg_pill_attributes != blank or tbg_pill_generation != blank -%}
+    <div class='bg-card__pill tbg-pdp-title__pill'>
+      {%- if tbg_pill_attributes != blank -%}
+        <span class='bg-card__pill-main'>{{ tbg_pill_attributes }}</span>
       {%- endif -%}
-    </h1>
+      {%- if tbg_pill_generation != blank -%}
+        <span class='bg-card__pill-gen'>{{ tbg_pill_generation }}</span>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  {%- if sectionId contains 'MainSection' -%}
+    <h1 class='h3'>{% comment %} TBG custom code: fixed h3 size {% endcomment %}{{ tbg_heading }}</h1>
   {%- else -%}
     <a
       class='unstyled-link'
@@ -14,13 +46,7 @@
         href='{{ product.url }}'
       {% endif %}
     >
-      <h3 class='{{ block.settings.heading_size }}'>
-        {%- if product != blank -%}
-          {{ product.title }}
-        {%- else -%}
-          {{ 'product.store_front.default_title' | t }}
-        {%- endif -%}
-      </h3>
+      <h3 class='h3'>{{ tbg_heading }}</h3>
     </a>
   {%- endif -%}
 </div>

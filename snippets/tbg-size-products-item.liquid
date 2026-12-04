@@ -1,0 +1,93 @@
+{%- comment -%}
+  TBG custom code
+  One swatch of the "size-based products" PDP block (snippets/tbg-size-products-block.liquid).
+  Ported from the old theme's `related_size_products` block (sections/main-product.liquid).
+
+  Params:
+    prod           - product to render
+    is_current     - true for the product of the page (selected swatch, flashpoint line)
+    in_stock_only  - only collect sizes of variants that are in stock or keep selling
+                     (old theme: true for every product except the current one in the collection branch)
+    swatch_shape   - theme image-swatch shape (round / square / portrait / landscape)
+
+  Outputs nothing when the product has no size to offer.
+{%- endcomment -%}
+{%- liquid
+  assign available_sizes = ''
+
+  for variant in prod.variants
+    if in_stock_only
+      unless variant.inventory_quantity > 0 or variant.inventory_policy == 'continue'
+        continue
+      endunless
+    endif
+
+    for i in (1..3)
+      case i
+        when 1
+          assign option_value = variant.option1
+        when 2
+          assign option_value = variant.option2
+        when 3
+          assign option_value = variant.option3
+      endcase
+
+      if option_value != blank
+        unless available_sizes contains option_value
+          if available_sizes == blank
+            assign available_sizes = option_value
+          else
+            assign available_sizes = available_sizes | append: ',' | append: option_value
+          endif
+        endunless
+      endif
+    endfor
+  endfor
+
+  assign mf_value = prod.metafields.sibling.color.value
+  assign title_parts = prod.title | split: '-'
+  assign title_suffix = title_parts | last | strip
+  assign swatch_label = mf_value | default: title_suffix
+-%}
+
+{%- if available_sizes != blank -%}
+  <li
+    class='image-swatches__item image-swatches__item--{{ swatch_shape }} tbg-size-products__item{% if is_current %} selected{% endif %}'
+    data-available-sizes='{{ available_sizes | escape }}'
+    data-product-id='{{ prod.id }}'
+    {% if is_current %}
+      data-current='true'
+    {% endif %}
+    data-tbg-related-product
+    data-tbg-product-url='{{ prod.url }}'
+  >
+    <a
+      href='{{ prod.url }}'
+      class='tbg-size-products__link'
+      title='{{ prod.title | escape }}'
+      aria-label='{{ swatch_label | strip_html | escape }}'
+      {% if is_current %}
+        aria-current='true'
+      {% endif %}
+      data-tbg-related-link
+    >
+      <div class='image-swatches__item-body-wrapper image-swatches__item-body-wrapper--{{ swatch_shape }}'>
+        {%- if prod.featured_image != blank -%}
+          <img
+            {% render 'image-attributes',
+              image: prod.featured_image,
+              size: 'small',
+              class: 'image-swatches__item-body'
+            %}
+          >
+        {%- else -%}
+          {% render 'icon-color-image-placeholder', class: 'image-swatches__item-body' %}
+        {%- endif -%}
+        <div class='image-swatches__item-line'></div>
+      </div>
+    </a>
+    <script type='application/json' data-tbg-related-variants>
+      {{ prod.variants | json }}
+    </script>
+  </li>
+{%- endif -%}

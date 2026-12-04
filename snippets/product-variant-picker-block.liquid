@@ -67,6 +67,17 @@
         {% endif %}
 
         <span>{{ information_drawer_button_label }}</span>
+        {%- comment -%} TBG custom code: default size-chart icon after the label when no icon is set {%- endcomment -%}
+        {%- if information_drawer_icon_type == 'none' -%}
+          <img
+            class='product-variant-picker__popup-toggle-icon tbg-size-chart-icon'
+            src='https://cdn.shopify.com/s/files/1/0635/2401/2210/files/size_guide_icon_748b78b6-2ad8-4b73-83d3-5c66c963fc92.svg?v=1796297279'
+            alt=''
+            width='22'
+            height='22'
+            loading='lazy'
+          >
+        {%- endif -%}
       </button>
     </sidebar-button>
   {% endcapture %}
@@ -174,7 +185,9 @@
               -%}
             {%- elsif block.settings.option_type contains 'button' -%}
               <div class='product-variant-picker__option-label'>
-                <span class='heading-font-family'>{{ option.name }}</span>
+                {%- comment -%} TBG custom code: "SIZE: YTH-MD" - selected value after the name {%- endcomment -%}
+                <span class='heading-font-family tbg-option-name'>{{ option.name }}:</span>
+                <span class='tbg-option-value'>{{ option.selected_value }}</span>
 
                 {%- assign option_name_downcase = option.name | downcase -%}
 

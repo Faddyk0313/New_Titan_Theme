@@ -25,12 +25,35 @@
 
 {% if product_card_rating_hide_if_zero_reviews and rating_reviews_count == 0 %}
 {% else %}
+  {% comment %} TBG custom code - stars + "4.81 out of 5 Rating" (old theme style), #1E2126 semibold {% endcomment %}
+  
   <div data-product-block='{{ block.id }}' class='block-{{ block.id }}' {{ block.shopify_attributes }}>
-    {% render 'rating',
-      rating_style: rating_style,
-      rating_count: rating_count,
-      rating_reviews_count: rating_reviews_count,
-      class: 'body-color'
-    %}
+    {% style %}
+      .block-{{ block.id }} .tbg-rating{
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        color: var(--tbg-grey);
+        --gsc-rating-stars-color: var(--tbg-grey);
+      }
+      .block-{{ block.id }} .tbg-rating__text{
+        font-size: var(--gsc-fz-12);
+        line-height: var(--gsc-lh-5);
+        font-weight: 600;
+        color: var(--tbg-grey);
+      }
+    {% endstyle %}
+    <div class='tbg-rating'>
+      {% render 'rating',
+        rating_style: 'stars_only',
+        rating_count: rating_count,
+        rating_reviews_count: rating_reviews_count
+      %}
+      <p class='tbg-rating__text'>
+        <span aria-hidden='true'>{{ rating_count | round: 2 }} out of 5 Rating</span>
+        <span class='visually-hidden'>{{ rating_count | round: 2 }} out of 5 stars, {{ rating_reviews_count }} reviews</span>
+      </p>
+    </div>
   </div>
 {% endif %}

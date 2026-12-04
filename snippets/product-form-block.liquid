@@ -74,7 +74,16 @@
         {{ form | payment_terms }}
         <div class='product-form__btns'>
           {% if template.name == 'product' and sectionId contains '---MainSection' %}
-            <div class='product-form__btn-wrapper'>
+            {%- comment -%}
+              TBG custom code
+              Quantity sits inside the ATC button (visually): the theme's own
+              quantity-component is rendered as a sibling over the button's
+              right edge, so +/- never submit and the input still joins the
+              form through its `form` attribute. The standalone quantity block
+              skips itself on the main section (product-quantity-block.liquid).
+            {%- endcomment -%}
+            {%- assign tbg_qty_block = section.blocks | where: 'type', 'quantity_selector' | first -%}
+            <div class='product-form__btn-wrapper{% if tbg_qty_block != blank %} tbg-atc{% endif %}'>
               <button
                 type='submit'
                 name='add'
@@ -99,6 +108,41 @@
                 </span>
                 <div class='loading-spinner btn__loading-spinner'></div>
               </button>
+              {%- if tbg_qty_block != blank -%}
+                {%- liquid
+                  assign tbg_qty_rule = selected_variant.quantity_rule
+                  assign tbg_qty_max = tbg_qty_rule.max | default: 9999
+                -%}
+                {%- comment -%} wrapper always rendered so variant swaps (which replace [data-product-block]) can bring it back {%- endcomment -%}
+                <div class='tbg-atc__qty' data-product-block='{{ block.id }}-tbg-qty'>
+                  {%- if available -%}
+                  <quantity-component class='quantity tbg-atc__quantity' data-stock='{{ tbg_qty_max }}'>
+                    <quantity-btn class='quantity__btn-wrapper' name='minus' data-action='minus' type='button' tabindex='0'>
+                      <button class='quantity__btn' type='button' aria-label='-'>
+                        {%- render 'icon', icon_name: 'minus', class: 'quantity__btn-icon' -%}
+                      </button>
+                    </quantity-btn>
+                    <input
+                      class='quantity__input'
+                      form='{{ product_form_id }}'
+                      id='Quantity-{{ product.id }}-{{ sectionId }}'
+                      min='{{ tbg_qty_rule.min }}'
+                      max='{{ tbg_qty_max }}'
+                      name='quantity'
+                      type='number'
+                      value='{{ tbg_qty_rule.min }}'
+                      aria-label='{{ 'product.store_front.quantity.label' | t | escape }}'
+                      data-quantity-input
+                    >
+                    <quantity-btn class='quantity__btn-wrapper' name='plus' data-action='plus' type='button' tabindex='0'>
+                      <button class='quantity__btn' type='button' aria-label='+'>
+                        {%- render 'icon', icon_name: 'plus', class: 'quantity__btn-icon' -%}
+                      </button>
+                    </quantity-btn>
+                  </quantity-component>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
             </div>
 
             {% if show_sticky_buy_button != 'none' %}
@@ -171,6 +215,21 @@
         </div>
       {%- endform -%}
     </product-form>
+
+    {%- comment -%} TBG custom code: official partner banner under ATC (product page only) {%- endcomment -%}
+    {%- if template.name == 'product' and sectionId contains '---MainSection' -%}
+      {%- assign tbg_banner = 'https://cdn.shopify.com/s/files/1/0635/2401/2210/files/OFFICIAL_PARTNER_BANNER.webp?v=1796297279' -%}
+      <div class='tbg-partner-banner'>
+        <img
+          src='{{ tbg_banner }}&width=1000'
+          srcset='{{ tbg_banner }}&width=500 500w, {{ tbg_banner }}&width=750 750w, {{ tbg_banner }}&width=1000 1000w, {{ tbg_banner }}&width=1400 1400w'
+          sizes='(min-width: 768px) 40vw, 100vw'
+          alt='Official partner of USA Hockey, USHL and PWHL'
+          loading='lazy'
+          class='tbg-partner-banner__image'
+        >
+      </div>
+    {%- endif -%}
 
     {%- if show_payment_icons -%}
       <div class='product-form__payment-icons-wrapper'>
