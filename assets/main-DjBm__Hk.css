@@ -14744,7 +14744,8 @@ s .slideshow .image-banner__content-wrap,
     var(--gsc-product-section-swatch-width)
   );
   /* TBG CUSTOM CODE */
-  padding-inline: 0;
+  padding-inline: 0 !important;
+  margin: 0 !important;
   gap: 1.2rem;
 }
 .product-media-grid {
@@ -15241,7 +15242,7 @@ s .slideshow .image-banner__content-wrap,
           flex-flow: column;
 }
 .product__info {
-  --gsc-space-between-main-block: 2.8rem;
+  --gsc-space-between-main-block: 1.8rem;
   --gsc-space-between-info-block: 1.2rem;
 }
 .product__info > *:first-child {
@@ -27001,7 +27002,7 @@ product-media-carousel[ready] {
   }
 
   .product__info {
-    --gsc-space-between-main-block: 3.2rem;
+    --gsc-space-between-main-block: 2.2rem;
   }
 
   .product__content {

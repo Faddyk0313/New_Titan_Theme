@@ -73,6 +73,7 @@
   .product--page .product-variant-picker__option-label{
     gap: 0.4rem;
     font-size: 1.6rem;
+    margin: 0 0 0.5rem;
     color: var(--tbg-grey);
   }
   .product--page .product-variant-picker__option-label .tbg-option-name{
@@ -153,7 +154,7 @@
   /* current product: flashpoint line below instead of the theme's selected border */
   .product--page .tbg-size-products__item{
     position: relative;
-    padding-bottom: 1.2rem;
+    padding-bottom: 0.6rem; /* TBG custom code: gap between swatch and flashpoint line */
     --gsc-color-swatch-border-color: transparent;
     --gsc-color-swatch-box-shadow: 0px 0px 0px 3px transparent inset;
   }
@@ -235,6 +236,11 @@
   }
   .product--page .tbg-atc__quantity .quantity__btn{
     color: var(--tbg-black);
+  }
+
+  /* TBG custom code: Shopify-injected empty delivery promise el adds extra row-gap below ATC */
+  .product--page .product-form > delivery-promise-wc{
+    display: contents !important;
   }
 
   /* ---------- Official partner banner ---------- */
