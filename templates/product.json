@@ -74,15 +74,6 @@
             "image_width": 100
           }
         },
-        "tbg_size_products": {
-          "type": "tbg_size_products",
-          "settings": {
-            "heading": "Color",
-            "collection": "",
-            "swatch_shape": "square",
-            "swatch_size": 5
-          }
-        },
         "siblings_reazXh": {
           "type": "siblings",
           "disabled": true,
@@ -100,6 +91,15 @@
             "swatch_shape": "square",
             "swatch_size": 4,
             "swatch_patterns": "Ultramarine::#0437F2\nCherry blossom::#FFB7C5\nSunny day::yellow/green/blue/\nSummertime::#F9FAFB/#0F9D58/#4285F4"
+          }
+        },
+        "tbg_size_products": {
+          "type": "tbg_size_products",
+          "settings": {
+            "heading": "Color",
+            "collection": "battlegear-3-0",
+            "swatch_shape": "square",
+            "swatch_size": 3
           }
         },
         "variant_picker": {
@@ -164,10 +164,11 @@
         },
         "8f7af4e6-5f36-4f3d-9d6a-936950e206f5": {
           "type": "information_tag",
+          "disabled": true,
           "settings": {
             "heading": "DESCRIPTION",
             "heading_size": "h6",
-            "body": "<p>Designed for the player who leads with both skill and swagger, Titan’s BattleGear 2.0 delivers superior cut resistance, maximum coverage, and unparalleled comfort. </p>",
+            "body": "<p>Designed for the player who leads with both skill and swagger, Titan’s BattleGear 2.0 delivers&nbsp;superior cut resistance,&nbsp;maximum coverage, and&nbsp;unparalleled comfort.&nbsp;</p>",
             "body_size": "body4",
             "content_alignment": "left",
             "tag_background_color": "#111116",
@@ -213,7 +214,7 @@
             "icon_type": "none",
             "icon": "document",
             "icon_size": 24,
-            "text": "{{ product.description }}",
+            "text": "<p>{{ product.description }}</p>",
             "page": "",
             "body_size": "body4",
             "media_type": "image",
@@ -222,6 +223,7 @@
         },
         "product_drawer_with_tabs_Pd8NNE": {
           "type": "product_drawer_with_tabs",
+          "disabled": true,
           "settings": {
             "popup_link_text": "SIZE CHART AND FABRIC INFO",
             "heading_size": "caption1",
