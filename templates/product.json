@@ -515,7 +515,7 @@
           "type": "feature",
           "settings": {
             "icon_image": "shopify://shop_images/up_and_down_arrow.svg",
-            "title": "<p>NO VELCRO </p><p>EASY ON/OFF</p>",
+            "title": "<p>NO VELCRO&nbsp;</p><p>EASY ON/OFF</p>",
             "title_size": "h3",
             "text": "<p><strong>Patented Stretch ProCurve™ Collar</strong> - Adaptive protection that moves with the athlete. No straps. No irritation. No velcro.</p>"
           }
@@ -523,7 +523,8 @@
         "feature_hf4NKW": {
           "type": "feature",
           "settings": {
-            "title": "<p>Maximum </p><p>cut resistance</p>",
+            "icon_image": "shopify://shop_images/arcguar_logo.svg",
+            "title": "<p>Maximum&nbsp;</p><p>cut resistance</p>",
             "title_size": "h4",
             "text": "<p><strong>Patented Arc~Guard™ Collar</strong> - Anatomically<br/>contoured to protect the carotid and jugular<br/>without restricting motion.</p>"
           }
@@ -531,7 +532,8 @@
         "feature_W3hJPa": {
           "type": "feature",
           "settings": {
-            "title": "<p>UNRESTRICTED </p><p>COMFORT</p>",
+            "icon_image": "shopify://shop_images/comfort.svg",
+            "title": "<p>UNRESTRICTED&nbsp;</p><p>COMFORT</p>",
             "title_size": "h3",
             "text": "<p>Thermo-regulated, moisture-wicking 4-way stretch fabric – Engineered with targeted back and underarm mesh for maximum breathability.</p>"
           }
