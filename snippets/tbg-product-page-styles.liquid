@@ -239,9 +239,15 @@
     color: var(--tbg-black);
   }
 
-  /* TBG custom code: Shopify-injected empty delivery promise el adds extra row-gap below ATC */
+  /* TBG custom code: Shopify-injected delivery promise el is a flex item of .product-form,
+     so the form's 3.2rem row-gap shows as empty space below ATC even when it has no content.
+     Cancel that gap on the el itself; re-add spacing only when it actually renders content. */
   .product--page .product-form > delivery-promise-wc{
-    display: contents !important;
+    display: block !important;
+    margin-top: -3.2rem;
+  }
+  .product--page .product-form > delivery-promise-wc > :first-child:not(:empty){
+    margin-top: 3.2rem;
   }
 
   /* ---------- Official partner banner ---------- */
