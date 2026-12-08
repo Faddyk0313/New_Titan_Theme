@@ -548,7 +548,7 @@
       "name": "Features and benefits",
       "settings": {
         "heading": "Features and benefits",
-        "heading_size": "display3",
+        "heading_size": "h1",
         "body": "<p>Titan BattleGear delivers the highest level of cut resistance in hockey where it counts – neck and wrists. Play with confidence knowing you're fully covered.</p>",
         "body_size": "body2",
         "media_type": "external",
