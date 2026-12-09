@@ -1277,7 +1277,7 @@
       "name": "t:sections.before_after_images.name",
       "settings": {
         "layout": "right",
-        "desktop_image_ratio": 0.7,
+        "desktop_image_ratio": 0.4,
         "mobile_image_ratio": 1,
         "drag": 50,
         "subheading": "BEFORE/AFTER IMAGES",
