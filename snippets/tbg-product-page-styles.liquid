@@ -287,13 +287,12 @@
     font-weight: var(--gsc-font-weight-bold, 700);
   }
 
-  /* TBG custom code: Shop Pay installments text a bit smaller on mobile.
-     <shopify-payment-terms> renders in a shadow root; font-size inherits across it,
-     and the script in this snippet also pushes the size into the open shadow root
-     in case its own styles set an explicit size. */
+  /* TBG custom code: Shop Pay installments a bit smaller on mobile.
+     <shopify-payment-terms> renders in a shadow root with fixed-px badge/logo/icons
+     that page CSS can't reach, so scale the whole host with zoom (text, badge, logo together). */
   @media {% render 'media-queries', screen: 'only_mobile' %}{
     .product--page shopify-payment-terms{
-      font-size: 1.3rem;
+      zoom: 0.85;
     }
   }
   .product--page .product-content-tab--collapsible-row .accordeon-plus__icon{
@@ -302,47 +301,3 @@
     color: var(--tbg-grey);
   }
 {% endstyle %}
-
-{%- comment -%}
-  TBG custom code
-  <shopify-payment-terms> (Shop Pay installments) renders inside an open shadow
-  root, which page CSS can't reach. Inject a tiny stylesheet into it so its text
-  follows the host font-size (set smaller on mobile above). Re-applied when
-  Shopify re-renders the element (variant change).
-{%- endcomment -%}
-<script>
-  (function () {
-    var CSS = ':host{font-size:inherit !important}*{font-size:inherit !important}';
-    function patch(el) {
-      var root = el.shadowRoot;
-      if (!root || root.querySelector('style[data-tbg-pt]')) return !!root;
-      var s = document.createElement('style');
-      s.setAttribute('data-tbg-pt', '');
-      s.textContent = CSS;
-      root.appendChild(s);
-      return true;
-    }
-    function run() {
-      document.querySelectorAll('.product--page shopify-payment-terms').forEach(function (el) {
-        if (patch(el)) return;
-        var tries = 0;
-        var t = setInterval(function () {
-          if (patch(el) || ++tries > 40) clearInterval(t);
-        }, 250);
-      });
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
-    else run();
-    new MutationObserver(function (muts) {
-      for (var i = 0; i < muts.length; i++) {
-        for (var j = 0; j < muts[i].addedNodes.length; j++) {
-          var n = muts[i].addedNodes[j];
-          if (n.nodeType === 1 && (n.tagName === 'SHOPIFY-PAYMENT-TERMS' || n.querySelector('shopify-payment-terms'))) {
-            run();
-            return;
-          }
-        }
-      }
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  })();
-</script>
