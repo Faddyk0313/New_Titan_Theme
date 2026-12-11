@@ -297,6 +297,25 @@
       width: 100%;
     }
 
+    /* TBG custom code: mobile only - video first, tighter body line-height, slimmer buttons */
+    @media screen and (max-width: 767.98px) {
+      .section-{{ section.id }} .features-benefits__media {
+        order: -1;
+      }
+
+      .section-{{ section.id }} .features-benefits__intro .rte,
+      .section-{{ section.id }} .features-benefits__intro .rte *,
+      .section-{{ section.id }} .features-benefits__card-text,
+      .section-{{ section.id }} .features-benefits__card-text * {
+        line-height: 1.2;
+      }
+
+      .section-{{ section.id }} .features-benefits__buttons .btn {
+        min-height: 4rem;
+        padding-block: 0.8rem;
+      }
+    }
+
     @media {% render 'media-queries', screen: 'md' %} {
       .section-{{ section.id }} .features-benefits {
         grid-template-columns: minmax(0, {{ cards_column_width }}fr) minmax(0, 1fr);
