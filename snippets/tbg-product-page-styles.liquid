@@ -76,11 +76,14 @@
     margin: 0 0 0.5rem;
     color: var(--tbg-grey);
   }
+  /* TBG custom code: option labels ("SIZE: YTH-XL", "COLOR: BLACK") in Rajdhani - name bold, value normal */
   .product--page .product-variant-picker__option-label .tbg-option-name{
+    font-family: "Rajdhani", sans-serif;
     font-weight: var(--gsc-font-weight-bold, 700);
     text-transform: uppercase;
   }
   .product--page .product-variant-picker__option-label .tbg-option-value{
+    font-family: "Rajdhani", sans-serif;
     font-weight: var(--gsc-font-weight-normal, 400);
     text-transform: uppercase;
   }
@@ -161,16 +164,18 @@
   .product--page .tbg-size-products__link{
     display: block;
   }
+  /* TBG custom code: swatch images are transparent - state shown by bg only:
+     grey by default, white on hover and for the current product. No dimming/overlay. */
   .product--page .tbg-size-products__item .image-swatches__item-body{
+    background-color: #a0a0a0;
+    transition: background-color 0.2s ease;
+  }
+  .product--page .tbg-size-products__item:hover .image-swatches__item-body,
+  .product--page .tbg-size-products__item.selected .image-swatches__item-body{
     background-color: #ffffff;
   }
-  .product--page .tbg-size-products__item .image-swatches__item-body-wrapper{
-    opacity: 0.75;
-    transition: opacity 0.2s ease;
-  }
-  .product--page .tbg-size-products__item:hover .image-swatches__item-body-wrapper,
-  .product--page .tbg-size-products__item.selected .image-swatches__item-body-wrapper{
-    opacity: 1;
+  .product--page .tbg-size-products__item .image-swatches__item-line{
+    display: none !important;
   }
   .product--page .tbg-size-products__item.selected::after{
     content: '';
@@ -214,6 +219,13 @@
     justify-content: flex-start;
     text-align: left;
     padding-right: 12rem;
+    /* TBG custom code: ATC text in bold Rajdhani */
+    font-family: "Rajdhani", sans-serif;
+    font-weight: var(--gsc-font-weight-bold, 700);
+  }
+  .product--page .tbg-atc .product-form__btn [data-button-text]{
+    font-family: inherit;
+    font-weight: inherit;
   }
   /* keep the hover tint while the pointer is over the quantity (a sibling of the button) */
   .product--page .tbg-atc:hover .product-form__btn:not([disabled]){
@@ -269,9 +281,68 @@
   .product--page .product-content-tab--collapsible-row .product-content-tab__btn{
     color: var(--tbg-grey);
   }
+  /* TBG custom code: collapsible headers in bold Rajdhani */
+  .product--page .product-content-tab__btn{
+    font-family: "Rajdhani", sans-serif;
+    font-weight: var(--gsc-font-weight-bold, 700);
+  }
+
+  /* TBG custom code: Shop Pay installments text a bit smaller on mobile.
+     <shopify-payment-terms> renders in a shadow root; font-size inherits across it,
+     and the script in this snippet also pushes the size into the open shadow root
+     in case its own styles set an explicit size. */
+  @media {% render 'media-queries', screen: 'only_mobile' %}{
+    .product--page shopify-payment-terms{
+      font-size: 1.3rem;
+    }
+  }
   .product--page .product-content-tab--collapsible-row .accordeon-plus__icon{
     width: 1.8rem;
     height: 1.8rem;
     color: var(--tbg-grey);
   }
 {% endstyle %}
+
+{%- comment -%}
+  TBG custom code
+  <shopify-payment-terms> (Shop Pay installments) renders inside an open shadow
+  root, which page CSS can't reach. Inject a tiny stylesheet into it so its text
+  follows the host font-size (set smaller on mobile above). Re-applied when
+  Shopify re-renders the element (variant change).
+{%- endcomment -%}
+<script>
+  (function () {
+    var CSS = ':host{font-size:inherit !important}*{font-size:inherit !important}';
+    function patch(el) {
+      var root = el.shadowRoot;
+      if (!root || root.querySelector('style[data-tbg-pt]')) return !!root;
+      var s = document.createElement('style');
+      s.setAttribute('data-tbg-pt', '');
+      s.textContent = CSS;
+      root.appendChild(s);
+      return true;
+    }
+    function run() {
+      document.querySelectorAll('.product--page shopify-payment-terms').forEach(function (el) {
+        if (patch(el)) return;
+        var tries = 0;
+        var t = setInterval(function () {
+          if (patch(el) || ++tries > 40) clearInterval(t);
+        }, 250);
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+    else run();
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        for (var j = 0; j < muts[i].addedNodes.length; j++) {
+          var n = muts[i].addedNodes[j];
+          if (n.nodeType === 1 && (n.tagName === 'SHOPIFY-PAYMENT-TERMS' || n.querySelector('shopify-payment-terms'))) {
+            run();
+            return;
+          }
+        }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  })();
+</script>
