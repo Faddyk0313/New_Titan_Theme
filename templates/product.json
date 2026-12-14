@@ -273,7 +273,7 @@
         "img_ratio": "portrait-4-5",
         "img_ratio_resize": "fit",
         "layout": "two-column",
-        "space_between_cards": "s",
+        "space_between_cards": "m",
         "thumbnails_size": 98,
         "mobile_layout": "slideshow-linear",
         "space_between_cards_mobile": "xs",
