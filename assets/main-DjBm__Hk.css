@@ -357,6 +357,10 @@ template {
   --gsc-portrait-image-ratio: calc((4 / 3) * 100%);
   --gsc-portrait-image-ratio-numeric: 3 / 4;
 
+  /* TBG custom code: 4:5 portrait ratio */
+  --gsc-portrait-4-5-image-ratio: calc((5 / 4) * 100%);
+  --gsc-portrait-4-5-image-ratio-numeric: 4 / 5;
+
   --gsc-large-portrait-image-ratio: calc((3 / 2) * 100%);
   --gsc-large-portrait-image-ratio-numeric: 2 / 3;
 
@@ -2684,6 +2688,11 @@ input:focus-visible + .color-swatch {
 .shape--fit-portrait,
 .shape--portrait {
   padding-bottom: var(--gsc-portrait-image-ratio);
+}
+/* TBG custom code: 4:5 portrait ratio */
+.shape--fit-portrait-4-5,
+.shape--portrait-4-5 {
+  padding-bottom: var(--gsc-portrait-4-5-image-ratio);
 }
 .shape--fit-portrait-xl,
 .shape--portrait-xl {
