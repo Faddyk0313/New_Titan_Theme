@@ -270,7 +270,7 @@
       "settings": {
         "media_to_content_ratio": "60-40",
         "fixed_content_width": "48",
-        "img_ratio": "portrait",
+        "img_ratio": "portrait-4-5",
         "img_ratio_resize": "fit",
         "layout": "two-column",
         "space_between_cards": "s",
