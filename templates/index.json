@@ -190,6 +190,143 @@
         "section_spacing_bottom": "none"
       }
     },
+    "ambassador_carousel_amb": {
+      "type": "ambassador-carousel",
+      "blocks": {
+        "athlete_amb1": {
+          "type": "athlete",
+          "settings": {
+            "image": "shopify://shop_images/JAMES_TITAN_ATHLETE.png",
+            "image_alt": "",
+            "first_name": "JAMES",
+            "last_name": "HAGENS",
+            "team": "BOSTON BRUINS",
+            "link": ""
+          }
+        },
+        "athlete_amb2": {
+          "type": "athlete",
+          "settings": {
+            "image": "shopify://shop_images/CHASE_TITAN_ATHLETE.png",
+            "image_alt": "",
+            "first_name": "CHASE",
+            "last_name": "REID",
+            "team": "1st ROUND DRAFT PICK - SEATTLE KRAKEN",
+            "link": ""
+          }
+        },
+        "athlete_amb3": {
+          "type": "athlete",
+          "settings": {
+            "image": "shopify://shop_images/SAMMY_TITAN_ATHLETE.png",
+            "image_alt": "",
+            "first_name": "SAMMY",
+            "last_name": "NELSON",
+            "team": "NTDP U17 U.S. NATIONAL TEAM",
+            "link": ""
+          }
+        },
+        "athlete_amb4": {
+          "type": "athlete",
+          "settings": {
+            "image": "shopify://shop_images/WILL_JAMES_TITAN_ATHLETE.png",
+            "image_alt": "",
+            "first_name": "WILL",
+            "last_name": "LoSAURO",
+            "team": "NTDP U17 U.S. NATIONAL TEAM",
+            "link": ""
+          }
+        },
+        "athlete_amb5": {
+          "type": "athlete",
+          "settings": {
+            "image": "shopify://shop_images/GREG_JAMES_TITAN_ATHLETE.png",
+            "image_alt": "",
+            "first_name": "DREW",
+            "last_name": "DALEY",
+            "team": "NTDP U17 U.S. NATIONAL TEAM",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "athlete_amb1",
+        "athlete_amb2",
+        "athlete_amb3",
+        "athlete_amb4",
+        "athlete_amb5"
+      ],
+      "settings": {
+        "subheading": "TITAN ATHLETES",
+        "heading": "<p>Maximum protection<br/>at the highest level</p>",
+        "header_alignment": "left",
+        "heading_font": "heading",
+        "heading_size": 48,
+        "heading_size_mobile": 36,
+        "heading_line_height": 95,
+        "heading_letter_spacing": 0,
+        "heading_max_width": 800,
+        "subheading_size": 20,
+        "subheading_size_mobile": 16,
+        "subheading_weight": "600",
+        "subheading_letter_spacing": 2,
+        "header_gap": 16,
+        "header_gap_mobile": 10,
+        "content_gap": 6,
+        "content_gap_mobile": 6,
+        "header_padding": 48,
+        "header_padding_mobile": 20,
+        "cards_per_view": 5,
+        "cards_per_view_tablet": 3.2,
+        "slide_width_mobile": 82,
+        "prevent_text_wrap": true,
+        "cards_gap": 16,
+        "cards_gap_mobile": 16,
+        "carousel_padding": 16,
+        "carousel_padding_mobile": 16,
+        "show_navigation_arrows": false,
+        "arrow_size": 44,
+        "show_pagination_dots": true,
+        "dots_size": 7,
+        "dots_active_width": 24,
+        "dots_gap": 7,
+        "dots_spacing": 24,
+        "dots_color": "#ffffff",
+        "dots_adjacent_opacity": 100,
+        "dots_fade_step": 20,
+        "dots_min_opacity": 35,
+        "dots_active_color": "#d4ff32",
+        "image_ratio": "1074 / 1009",
+        "image_hover_zoom": false,
+        "panel_padding_x": 14,
+        "panel_padding_x_mobile": 12,
+        "panel_padding_y": 16,
+        "panel_padding_y_mobile": 12,
+        "first_name_size": 22,
+        "first_name_size_mobile": 17,
+        "first_name_weight": "300",
+        "last_name_font": "prohibition",
+        "last_name_size": 40,
+        "last_name_size_mobile": 32,
+        "name_gap": -4,
+        "team_size": 15,
+        "team_size_mobile": 13,
+        "team_weight": "500",
+        "team_letter_spacing": 2,
+        "team_gap": 4,
+        "background_color": "#16181d",
+        "accent_color": "#d4ff32",
+        "heading_color": "#ffffff",
+        "panel_background": "#000000",
+        "name_color": "#ffffff",
+        "team_color": "#d4ff32",
+        "container_size": "full-screen",
+        "color_scheme_variant": "default",
+        "color_scheme": "",
+        "section_spacing_top": "m",
+        "section_spacing_bottom": "m"
+      }
+    },
     "size_based_products_y9PAj4": {
       "type": "size-based-products",
       "disabled": true,
@@ -810,143 +947,6 @@
         "section_spacing_top": "l",
         "section_spacing_bottom": "l",
         "round_level": "default"
-      }
-    },
-    "ambassador_carousel_amb": {
-      "type": "ambassador-carousel",
-      "blocks": {
-        "athlete_amb1": {
-          "type": "athlete",
-          "settings": {
-            "image": "shopify://shop_images/JAMES_TITAN_ATHLETE.png",
-            "image_alt": "",
-            "first_name": "JAMES",
-            "last_name": "HAGENS",
-            "team": "BOSTON BRUINS",
-            "link": ""
-          }
-        },
-        "athlete_amb2": {
-          "type": "athlete",
-          "settings": {
-            "image": "shopify://shop_images/CHASE_TITAN_ATHLETE.png",
-            "image_alt": "",
-            "first_name": "CHASE",
-            "last_name": "REID",
-            "team": "1st ROUND DRAFT PICK - SEATTLE KRAKEN",
-            "link": ""
-          }
-        },
-        "athlete_amb3": {
-          "type": "athlete",
-          "settings": {
-            "image": "shopify://shop_images/SAMMY_TITAN_ATHLETE.png",
-            "image_alt": "",
-            "first_name": "SAMMY",
-            "last_name": "NELSON",
-            "team": "NTDP U17 U.S. NATIONAL TEAM",
-            "link": ""
-          }
-        },
-        "athlete_amb4": {
-          "type": "athlete",
-          "settings": {
-            "image": "shopify://shop_images/WILL_JAMES_TITAN_ATHLETE.png",
-            "image_alt": "",
-            "first_name": "WILL",
-            "last_name": "LoSAURO",
-            "team": "NTDP U17 U.S. NATIONAL TEAM",
-            "link": ""
-          }
-        },
-        "athlete_amb5": {
-          "type": "athlete",
-          "settings": {
-            "image": "shopify://shop_images/GREG_JAMES_TITAN_ATHLETE.png",
-            "image_alt": "",
-            "first_name": "DREW",
-            "last_name": "DALEY",
-            "team": "NTDP U17 U.S. NATIONAL TEAM",
-            "link": ""
-          }
-        }
-      },
-      "block_order": [
-        "athlete_amb1",
-        "athlete_amb2",
-        "athlete_amb3",
-        "athlete_amb4",
-        "athlete_amb5"
-      ],
-      "settings": {
-        "subheading": "TITAN ATHLETES",
-        "heading": "<p>Maximum protection<br/>at the highest level</p>",
-        "header_alignment": "left",
-        "heading_font": "heading",
-        "heading_size": 48,
-        "heading_size_mobile": 36,
-        "heading_line_height": 95,
-        "heading_letter_spacing": 0,
-        "heading_max_width": 800,
-        "subheading_size": 20,
-        "subheading_size_mobile": 16,
-        "subheading_weight": "600",
-        "subheading_letter_spacing": 2,
-        "header_gap": 16,
-        "header_gap_mobile": 10,
-        "content_gap": 6,
-        "content_gap_mobile": 6,
-        "header_padding": 48,
-        "header_padding_mobile": 20,
-        "cards_per_view": 5,
-        "cards_per_view_tablet": 3.2,
-        "slide_width_mobile": 82,
-        "prevent_text_wrap": true,
-        "cards_gap": 16,
-        "cards_gap_mobile": 16,
-        "carousel_padding": 16,
-        "carousel_padding_mobile": 16,
-        "show_navigation_arrows": false,
-        "arrow_size": 44,
-        "show_pagination_dots": true,
-        "dots_size": 7,
-        "dots_active_width": 24,
-        "dots_gap": 7,
-        "dots_spacing": 24,
-        "dots_color": "#ffffff",
-        "dots_adjacent_opacity": 100,
-        "dots_fade_step": 20,
-        "dots_min_opacity": 35,
-        "dots_active_color": "#d4ff32",
-        "image_ratio": "1074 / 1009",
-        "image_hover_zoom": false,
-        "panel_padding_x": 14,
-        "panel_padding_x_mobile": 12,
-        "panel_padding_y": 16,
-        "panel_padding_y_mobile": 12,
-        "first_name_size": 22,
-        "first_name_size_mobile": 17,
-        "first_name_weight": "300",
-        "last_name_font": "prohibition",
-        "last_name_size": 40,
-        "last_name_size_mobile": 32,
-        "name_gap": -4,
-        "team_size": 15,
-        "team_size_mobile": 13,
-        "team_weight": "500",
-        "team_letter_spacing": 2,
-        "team_gap": 4,
-        "background_color": "#16181d",
-        "accent_color": "#d4ff32",
-        "heading_color": "#ffffff",
-        "panel_background": "#000000",
-        "name_color": "#ffffff",
-        "team_color": "#d4ff32",
-        "container_size": "full-screen",
-        "color_scheme_variant": "default",
-        "color_scheme": "",
-        "section_spacing_top": "m",
-        "section_spacing_bottom": "m"
       }
     },
     "collage_8H7rgE": {
@@ -2030,6 +2030,7 @@
     "image_banner_Q9mVLf",
     "split_hero_gallery_LNJPMj",
     "stacked_hero_trio_ttCn9g",
+    "ambassador_carousel_amb",
     "size_based_products_y9PAj4",
     "rich_text_9t6jXL",
     "featured_collection_pAiiWW",
@@ -2039,7 +2040,6 @@
     "image_banner_blocks_Kaqn9n",
     "next_level_features_AppWye",
     "compare_table_with_image_WLVwyF",
-    "ambassador_carousel_amb",
     "collage_8H7rgE",
     "multiple_collections_N7Vyjw",
     "here_is_test_6DDPdg",
