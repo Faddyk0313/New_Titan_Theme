@@ -1,0 +1,1083 @@
+{%- comment -%}TBG custom code — Ambassador (Titan athletes) carousel{%- endcomment -%}
+{%- liquid
+  assign options = section.settings
+
+  assign color_scheme = settings.default_color_scheme
+  if options.color_scheme_variant == 'own'
+    assign color_scheme = options.color_scheme
+  endif
+
+  assign enable_content_slide_in = settings.enable_content_slide_in
+
+  case options.heading_font
+    when 'body'
+      assign heading_font = 'var(--gsc-body-font-family)'
+    when 'prohibition'
+      assign heading_font = "'Prohibition', sans-serif"
+    else
+      assign heading_font = 'var(--gsc-headings-font-family)'
+  endcase
+
+  case options.last_name_font
+    when 'body'
+      assign last_name_font = 'var(--gsc-body-font-family)'
+    when 'prohibition'
+      assign last_name_font = "'Prohibition', sans-serif"
+    else
+      assign last_name_font = 'var(--gsc-headings-font-family)'
+  endcase
+-%}
+
+{% capture css %}
+  {% style %}
+    /* TBG custom code */
+    .section-{{ section.id }} {
+      --gsc-section-spacing-top: var(--gsc-padding-block-{{ options.section_spacing_top }});
+      --gsc-section-spacing-bottom: var(--gsc-padding-block-{{ options.section_spacing_bottom }});
+      --amb-bg: {{ options.background_color }};
+      --amb-accent: {{ options.accent_color }};
+      --amb-heading-color: {{ options.heading_color }};
+      --amb-panel-bg: {{ options.panel_background }};
+      --amb-name-color: {{ options.name_color }};
+      --amb-team-color: {{ options.team_color }};
+      --amb-header-pad: {{ options.header_padding_mobile }}px;
+      --amb-track-pad: {{ options.carousel_padding_mobile }}px;
+      --amb-gap: {{ options.cards_gap_mobile }}px;
+      /* TBG custom code — mobile: fixed % width so the next card peeks in */
+      --amb-slide-basis: {{ options.slide_width_mobile }}%;
+      --amb-header-gap: {{ options.header_gap_mobile }}px;
+      --amb-content-gap: {{ options.content_gap_mobile }}px;
+      --amb-sub-size: {{ options.subheading_size_mobile }}px;
+      --amb-heading-size: {{ options.heading_size_mobile }}px;
+      --amb-first-size: {{ options.first_name_size_mobile }}px;
+      --amb-last-size: {{ options.last_name_size_mobile }}px;
+      --amb-team-size: {{ options.team_size_mobile }}px;
+      --amb-panel-pad-x: {{ options.panel_padding_x_mobile }}px;
+      --amb-panel-pad-y: {{ options.panel_padding_y_mobile }}px;
+      background-color: var(--amb-bg);
+    }
+
+    @media {% render 'media-queries', screen: 'md' %} {
+      .section-{{ section.id }} {
+        --amb-per-view: {{ options.cards_per_view_tablet }};
+        --amb-slide-basis: calc((100% - var(--amb-track-pad) * 2 - var(--amb-gap) * (var(--amb-per-view) - 1)) / var(--amb-per-view));
+      }
+    }
+
+    @media {% render 'media-queries', screen: 'lg' %} {
+      .section-{{ section.id }} {
+        --amb-header-pad: {{ options.header_padding }}px;
+        --amb-track-pad: {{ options.carousel_padding }}px;
+        --amb-gap: {{ options.cards_gap }}px;
+        --amb-per-view: {{ options.cards_per_view }};
+        --amb-header-gap: {{ options.header_gap }}px;
+        --amb-content-gap: {{ options.content_gap }}px;
+        --amb-sub-size: {{ options.subheading_size }}px;
+        --amb-heading-size: {{ options.heading_size }}px;
+        --amb-first-size: {{ options.first_name_size }}px;
+        --amb-last-size: {{ options.last_name_size }}px;
+        --amb-team-size: {{ options.team_size }}px;
+        --amb-panel-pad-x: {{ options.panel_padding_x }}px;
+        --amb-panel-pad-y: {{ options.panel_padding_y }}px;
+      }
+    }
+
+    .section-{{ section.id }} .amb {
+      display: flex;
+      flex-direction: column;
+      gap: var(--amb-content-gap);
+    }
+
+    /* --- Header ---------------------------------------------------------- */
+    .section-{{ section.id }} .amb__header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--amb-header-gap);
+      padding-inline: var(--amb-header-pad);
+      text-align: {{ options.header_alignment }};
+      align-items: {% if options.header_alignment == 'center' %}center{% else %}flex-start{% endif %};
+    }
+
+    .section-{{ section.id }} .amb__subheading {
+      margin: 0;
+      font-family: var(--gsc-body-font-family);
+      font-size: var(--amb-sub-size);
+      font-weight: {{ options.subheading_weight }};
+      line-height: 1.2;
+      letter-spacing: {{ options.subheading_letter_spacing | divided_by: 100.0 }}em;
+      text-transform: uppercase;
+      color: var(--amb-accent);
+    }
+
+    .section-{{ section.id }} .amb__heading,
+    .section-{{ section.id }} .amb__heading p {
+      margin: 0;
+      max-width: {{ options.heading_max_width }}px;
+      font-family: {{ heading_font }};
+      font-size: var(--amb-heading-size);
+      font-weight: {% if options.heading_font == 'body' %}700{% else %}var(--gsc-headings-font-weight, 400){% endif %};
+      line-height: {{ options.heading_line_height | divided_by: 100.0 }};
+      letter-spacing: {{ options.heading_letter_spacing | divided_by: 100.0 }}em;
+      text-transform: uppercase;
+      color: var(--amb-heading-color);
+    }
+
+    /* --- Carousel -------------------------------------------------------- */
+    .section-{{ section.id }} .amb__carousel {
+      position: relative;
+    }
+
+    /* TBG custom code — viewport runs edge to edge; the side spacing lives on
+       the first/last card instead, so it only shows at the start and end of
+       the scroll (Embla reads these as its edge gaps). */
+    .section-{{ section.id }} .amb__slide:first-child {
+      margin-inline-start: var(--amb-track-pad);
+    }
+
+    .section-{{ section.id }} .amb__slide:last-child {
+      margin-inline-end: var(--amb-track-pad);
+    }
+
+    .section-{{ section.id }} .amb__container {
+      gap: var(--amb-gap);
+    }
+
+    /* TBG custom code — every card shares one minimum width: the longest name
+       panel line across all cards (measured in JS -> --amb-min-card). When the
+       row can't fit the cards at that width the carousel scrolls instead of
+       squeezing them. */
+    .section-{{ section.id }} .amb__slide {
+      flex: 0 0 var(--amb-slide-basis);
+      min-width: var(--amb-min-card, 0px);
+    }
+
+    /* --- Card ------------------------------------------------------------ */
+    /* Card itself is transparent: athlete PNGs carry a transparent strip at
+       the top so heads break out above the colored image box. */
+    .section-{{ section.id }} .amb__card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      color: var(--amb-name-color);
+      text-decoration: none;
+    }
+
+    .section-{{ section.id }} .amb__media {
+      position: relative;
+      aspect-ratio: {{ options.image_ratio }};
+      overflow: hidden;
+    }
+
+    .section-{{ section.id }} .amb__image,
+    .section-{{ section.id }} .amb__media .placeholder-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: bottom center;
+      {%- if options.image_hover_zoom -%}
+        transform-origin: bottom center;
+        transition: transform 0.5s ease;
+      {%- endif -%}
+    }
+
+    {%- if options.image_hover_zoom -%}
+      @media (hover: hover) {
+        .section-{{ section.id }} .amb__card:hover .amb__image {
+          transform: scale(1.04);
+        }
+      }
+    {%- endif -%}
+
+    .section-{{ section.id }} .amb__media .placeholder-svg {
+      background-color: {{ options.accent_color | color_modify: 'alpha', 0.6 }};
+    }
+
+    .section-{{ section.id }} .amb__panel {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: var(--amb-panel-pad-y) var(--amb-panel-pad-x);
+      background-color: var(--amb-panel-bg);
+    }
+
+    .section-{{ section.id }} .amb__first,
+    .section-{{ section.id }} .amb__last,
+    .section-{{ section.id }} .amb__team {
+      margin: 0;
+      {%- if options.prevent_text_wrap %}
+        white-space: nowrap;
+      {%- else %}
+        overflow-wrap: anywhere;
+      {%- endif %}
+    }
+
+    .section-{{ section.id }} .amb__first {
+      font-family: var(--gsc-body-font-family);
+      font-size: var(--amb-first-size);
+      font-weight: {{ options.first_name_weight }};
+      line-height: 1;
+      color: var(--amb-name-color);
+    }
+
+    .section-{{ section.id }} .amb__last {
+      margin-block-start: {{ options.name_gap }}px;
+      font-family: {{ last_name_font }};
+      font-size: var(--amb-last-size);
+      font-weight: {% if options.last_name_font == 'body' %}700{% else %}var(--gsc-headings-font-weight, 400){% endif %};
+      line-height: 0.95;
+      color: var(--amb-name-color);
+    }
+
+    .section-{{ section.id }} .amb__team {
+      margin-block-start: {{ options.team_gap }}px;
+      font-family: var(--gsc-body-font-family);
+      font-size: var(--amb-team-size);
+      font-weight: {{ options.team_weight }};
+      line-height: 1.15;
+      letter-spacing: {{ options.team_letter_spacing | divided_by: 100.0 }}em;
+      color: var(--amb-team-color);
+    }
+
+    /* --- Dots ------------------------------------------------------------ */
+    .section-{{ section.id }} .amb__dots {
+      max-width: none;
+      display: flex;
+      justify-content: center;
+      margin-inline: auto;
+      margin-block-start: {{ options.dots_spacing }}px;
+    }
+
+    .section-{{ section.id }} .amb__dots.is-hidden,
+    .section-{{ section.id }} .amb__dots .solid-dots-carousel__solid-dot.is-hidden {
+      display: none;
+    }
+
+    /* TBG custom code — the theme's dots row is its own Embla that slides to
+       center the active dot. The widening active pill skews its measurement
+       and pushes the first dot out of the clipped viewport, so keep the row
+       static: all dots always fit. */
+    .section-{{ section.id }} .amb__dots .solid-dots-carousel__viewport {
+      overflow: visible;
+    }
+
+    .section-{{ section.id }} .amb__dots .solid-dots-carousel__container {
+      transform: none !important;
+      display: flex;
+      align-items: center;
+      gap: {{ options.dots_gap }}px;
+    }
+
+    /* TBG custom code — theme gives each dot a fixed 2.4rem box; shrink it to
+       the dot itself so inactive dots sit close and only the active one grows. */
+    .section-{{ section.id }} .amb__dots .solid-dots-carousel__solid-dot {
+      width: auto;
+      height: auto;
+      padding-block: 8px;
+      cursor: pointer;
+    }
+
+    .section-{{ section.id }} .amb__dots .solid-dots-carousel__solid-dot-circle {
+      width: {{ options.dots_size }}px;
+      height: {{ options.dots_size }}px;
+      border-radius: {{ options.dots_size }}px;
+      background-color: {{ options.dots_color }};
+      /* TBG custom code — dots fade with distance from the active one:
+         neighbours brightest, far ones dullest (--amb-dot-dist set in JS). */
+      opacity: max({{ options.dots_min_opacity | divided_by: 100.0 }}, calc({{ options.dots_adjacent_opacity | divided_by: 100.0 }} - (var(--amb-dot-dist, 1) - 1) * {{ options.dots_fade_step | divided_by: 100.0 }}));
+      transition: width 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
+    }
+
+    .section-{{ section.id }} .amb__dots .solid-dots-carousel__solid-dot.is-primary .solid-dots-carousel__solid-dot-circle {
+      width: {{ options.dots_active_width }}px;
+      background-color: {{ options.dots_active_color }};
+      opacity: 1;
+    }
+
+    /* --- Arrows ---------------------------------------------------------- */
+    .section-{{ section.id }} .amb__btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: {{ options.arrow_size }}px;
+      height: {{ options.arrow_size }}px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background-color: var(--amb-panel-bg);
+      color: var(--amb-name-color);
+      cursor: pointer;
+    }
+
+    .section-{{ section.id }} .amb__btn[disabled] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .section-{{ section.id }} .amb__btn--prev {
+      inset-inline-start: calc(var(--amb-track-pad) + 8px);
+    }
+
+    .section-{{ section.id }} .amb__btn--next {
+      inset-inline-end: calc(var(--amb-track-pad) + 8px);
+    }
+
+    .section-{{ section.id }} .amb__chevron {
+      width: 40%;
+      height: 40%;
+    }
+  {% endstyle %}
+{% endcapture %}
+
+{% render 'inline-css-minifier', css: css %}
+
+<div class='section-{{ section.id }} section color-{{ color_scheme }} spacing-block'>
+  <div class='container container--{{ options.container_size }}'>
+    <div class='amb'>
+      {%- if options.subheading != blank or options.heading != blank -%}
+        <div class='amb__header'>
+          {%- if options.subheading != blank -%}
+            <p
+              class='amb__subheading {% if enable_content_slide_in %}scroll-trigger animate--slide-in{% endif %}'
+              style='--gsc-animation-order: 1;'
+            >
+              {{ options.subheading }}
+            </p>
+          {%- endif -%}
+
+          {%- if options.heading != blank -%}
+            <div
+              class='amb__heading {% if enable_content_slide_in %}scroll-trigger animate--slide-in{% endif %}'
+              style='--gsc-animation-order: 2;'
+              role='heading'
+              aria-level='2'
+            >
+              {{ options.heading }}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <carousel-component
+          id='amb-carousel-{{ section.id }}'
+          class='carousel amb__carousel'
+          data-section-id='{{ section.id }}'
+          data-contain-scroll='trimSnaps'
+          data-draggable
+          data-align='start'
+          data-axis='x'
+          data-slides-to-scroll='1'
+        >
+          {%- if options.show_navigation_arrows -%}
+            <carousel-button
+              class='carousel__btn amb__btn amb__btn--prev'
+              data-direction='prev'
+              tabindex='0'
+              aria-label='{{ 'accessibility.prev_slide' | t }}'
+            >
+              {%- render 'icon', icon_name: 'chevron', class: 'amb__chevron x-flip', stroke_width: 1 -%}
+            </carousel-button>
+          {%- endif -%}
+
+          <div class='carousel__viewport embla' data-carousel-viewport>
+            <div class='carousel__container amb__container' data-carousel-container>
+              {%- for block in section.blocks -%}
+                {%- liquid
+                  assign b = block.settings
+                  if b.link != blank
+                    assign card_tag = 'a'
+                  else
+                    assign card_tag = 'div'
+                  endif
+                  assign alt = b.image_alt | default: b.image.alt
+                  if alt == blank
+                    assign alt = b.first_name | append: ' ' | append: b.last_name | strip
+                  endif
+                -%}
+                <div
+                  class='carousel__slide amb__slide {% if enable_content_slide_in %}scroll-trigger animate--slide-in{% endif %}'
+                  {% if enable_content_slide_in %}
+                    style='--gsc-animation-order: {{ forloop.index }};'
+                  {% endif %}
+                  {{ block.shopify_attributes }}
+                >
+                  <{{ card_tag }}
+                    class='amb__card'
+                    {% if b.link != blank %}
+                      href='{{ b.link }}'
+                    {% endif %}
+                  >
+                    <div class='amb__media'>
+                      {%- if b.image != blank -%}
+                        {{
+                          b.image
+                          | image_url: width: 1200
+                          | image_tag:
+                            class: 'amb__image',
+                            alt: alt,
+                            loading: 'lazy',
+                            widths: '360, 540, 720, 900, 1200',
+                            sizes: '(min-width: 992px) 25vw, (min-width: 768px) 40vw, 70vw'
+                        }}
+                      {%- else -%}
+                        {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                      {%- endif -%}
+                    </div>
+
+                    <div class='amb__panel'>
+                      {%- if b.first_name != blank -%}
+                        <p class='amb__first'>{{ b.first_name }}</p>
+                      {%- endif -%}
+                      {%- if b.last_name != blank -%}
+                        <p class='amb__last'>{{ b.last_name }}</p>
+                      {%- endif -%}
+                      {%- if b.team != blank -%}
+                        <p class='amb__team'>{{ b.team }}</p>
+                      {%- endif -%}
+                    </div>
+                  </{{ card_tag }}>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+
+          {%- if options.show_navigation_arrows -%}
+            <carousel-button
+              class='carousel__btn amb__btn amb__btn--next'
+              data-direction='next'
+              tabindex='0'
+              aria-label='{{ 'accessibility.next_slide' | t }}'
+            >
+              {%- render 'icon', icon_name: 'chevron', class: 'amb__chevron', stroke_width: 1 -%}
+            </carousel-button>
+          {%- endif -%}
+
+          {%- if options.show_pagination_dots and section.blocks.size > 1 -%}
+            <carousel-dots
+              class='solid-dots-carousel amb__dots is-hidden'
+              data-amb-dots
+              data-contain-scroll='keepSnaps'
+              data-align='center'
+              data-axis='x'
+            >
+              <div class='solid-dots-carousel__viewport embla' data-carousel-viewport>
+                <div class='solid-dots-carousel__container' data-carousel-container>
+                  {%- for block in section.blocks -%}
+                    <div
+                      class='solid-dots-carousel__solid-dot {% if forloop.first %}is-primary{% endif %}'
+                      tabindex='0'
+                      data-carousel-dot
+                      data-dot-index='{{ forloop.index0 }}'
+                    >
+                      <div class='solid-dots-carousel__solid-dot-circle'></div>
+                    </div>
+                  {%- endfor -%}
+                </div>
+              </div>
+            </carousel-dots>
+          {%- endif -%}
+        </carousel-component>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{%- comment -%}
+  TBG custom code — show one dot per real scroll snap and hide the row when
+  every card already fits on screen.
+{%- endcomment -%}
+<script>
+  (() => {
+    const root = document.querySelector('.section-{{ section.id }}');
+    if (!root) return;
+
+    const carousel = root.querySelector('carousel-component');
+    if (!carousel) return;
+
+    /* TBG custom code — shared card min width = widest name-panel line + panel
+       side padding, so no line ever wraps and all cards stay equal. */
+    const preventWrap = {{ options.prevent_text_wrap | json }};
+    const measureMinWidth = () => {
+      if (!preventWrap) return;
+      let widest = 0;
+      root.querySelectorAll('.amb__panel').forEach((panel) => {
+        const style = getComputedStyle(panel);
+        const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+        panel.querySelectorAll('p').forEach((line) => {
+          /* Range = the text's own width, not the (possibly wider) card's. */
+          const range = document.createRange();
+          range.selectNodeContents(line);
+          widest = Math.max(widest, Math.ceil(range.getBoundingClientRect().width + padX + 1));
+        });
+      });
+      if (widest) root.style.setProperty('--amb-min-card', `${widest}px`);
+      carousel.embla?.reInit();
+    };
+
+    measureMinWidth();
+    document.fonts?.ready.then(measureMinWidth);
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(measureMinWidth, 150);
+    });
+
+    const dots = root.querySelector('[data-amb-dots]');
+    if (!dots) return;
+
+    const syncDots = () => {
+      const embla = carousel.embla;
+      if (!embla) return;
+
+      const snapCount = embla.scrollSnapList().length;
+      const overflows = embla.canScrollNext() || embla.canScrollPrev();
+
+      const active = embla.selectedScrollSnap();
+
+      dots.classList.toggle('is-hidden', !overflows);
+      dots.querySelectorAll('[data-carousel-dot]').forEach((dot, index) => {
+        dot.classList.toggle('is-hidden', index >= snapCount);
+        /* TBG custom code — distance drives the dot fade in CSS. */
+        dot.style.setProperty('--amb-dot-dist', Math.abs(index - active));
+      });
+    };
+
+    customElements.whenDefined('carousel-component').then(() => {
+      let attempts = 0;
+
+      const bind = () => {
+        if (!carousel.embla) {
+          if (attempts++ < 60) requestAnimationFrame(bind);
+          return;
+        }
+
+        syncDots();
+        carousel.embla.on('reInit', syncDots);
+        carousel.embla.on('resize', syncDots);
+        carousel.embla.on('select', syncDots);
+      };
+
+      bind();
+    });
+
+    document.fonts?.ready.then(syncDots);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Ambassador carousel",
+  "tag": "section",
+  "class": "ambassador-carousel-section",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "TITAN ATHLETES" },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Maximum protection<br>at the highest level</p>"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Header alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "heading_font",
+      "label": "Heading font",
+      "options": [
+        { "value": "heading", "label": "Theme heading font" },
+        { "value": "body", "label": "Theme body font" },
+        { "value": "prohibition", "label": "Prohibition" }
+      ],
+      "default": "heading"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 20, "max": 120, "step": 1, "unit": "px",
+      "label": "Heading size (desktop)",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 16, "max": 80, "step": 1, "unit": "px",
+      "label": "Heading size (mobile)",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "min": 70, "max": 150, "step": 5, "unit": "%",
+      "label": "Heading line height",
+      "default": 95
+    },
+    {
+      "type": "range",
+      "id": "heading_letter_spacing",
+      "min": -5, "max": 20, "step": 1,
+      "label": "Heading letter spacing",
+      "info": "In 1/100 em.",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "heading_max_width",
+      "min": 200, "max": 1400, "step": 20, "unit": "px",
+      "label": "Heading max width",
+      "info": "Use Shift+Enter in the heading for a manual line break.",
+      "default": 800
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "min": 10, "max": 40, "step": 1, "unit": "px",
+      "label": "Subheading size (desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "subheading_size_mobile",
+      "min": 10, "max": 32, "step": 1, "unit": "px",
+      "label": "Subheading size (mobile)",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "subheading_weight",
+      "label": "Subheading weight",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "subheading_letter_spacing",
+      "min": -5, "max": 30, "step": 1,
+      "label": "Subheading letter spacing",
+      "info": "In 1/100 em.",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "header_gap",
+      "min": 0, "max": 60, "step": 1, "unit": "px",
+      "label": "Gap subheading / heading (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "header_gap_mobile",
+      "min": 0, "max": 60, "step": 1, "unit": "px",
+      "label": "Gap subheading / heading (mobile)",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "min": -40, "max": 100, "step": 2, "unit": "px",
+      "label": "Gap header / cards (desktop)",
+      "info": "Images have a transparent top strip, so small values look tight.",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "content_gap_mobile",
+      "min": -40, "max": 100, "step": 2, "unit": "px",
+      "label": "Gap header / cards (mobile)",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "header_padding",
+      "min": 0, "max": 160, "step": 2, "unit": "px",
+      "label": "Header side padding (desktop)",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "header_padding_mobile",
+      "min": 0, "max": 80, "step": 2, "unit": "px",
+      "label": "Header side padding (mobile)",
+      "default": 20
+    },
+
+    { "type": "header", "content": "Carousel" },
+    {
+      "type": "range",
+      "id": "cards_per_view",
+      "min": 1, "max": 8, "step": 0.1,
+      "label": "Cards visible (desktop)",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "cards_per_view_tablet",
+      "min": 1, "max": 6, "step": 0.1,
+      "label": "Cards visible (tablet)",
+      "default": 3.2
+    },
+    {
+      "type": "range",
+      "id": "slide_width_mobile",
+      "min": 50, "max": 100, "step": 1, "unit": "%",
+      "label": "Card width (mobile)",
+      "info": "Percent of screen width. Rest shows the next card.",
+      "default": 82
+    },
+    {
+      "type": "checkbox",
+      "id": "prevent_text_wrap",
+      "label": "Keep card text on one line",
+      "info": "Cards never get narrower than their longest text line; extra cards scroll instead.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "cards_gap",
+      "min": 0, "max": 60, "step": 1, "unit": "px",
+      "label": "Gap between cards (desktop)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "cards_gap_mobile",
+      "min": 0, "max": 40, "step": 1, "unit": "px",
+      "label": "Gap between cards (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "carousel_padding",
+      "min": 0, "max": 160, "step": 2, "unit": "px",
+      "label": "Carousel side padding (desktop)",
+      "info": "Space before the first card and after the last one.",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "carousel_padding_mobile",
+      "min": 0, "max": 80, "step": 1, "unit": "px",
+      "label": "Carousel side padding (mobile)",
+      "info": "Space before the first card and after the last one. Cards still scroll edge to edge.",
+      "default": 16
+    },
+    { "type": "checkbox", "id": "show_navigation_arrows", "label": "Show navigation arrows", "default": false },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "min": 28, "max": 72, "step": 2, "unit": "px",
+      "label": "Arrow size",
+      "default": 44
+    },
+    { "type": "checkbox", "id": "show_pagination_dots", "label": "Show pagination dots", "default": true },
+    {
+      "type": "range",
+      "id": "dots_size",
+      "min": 4, "max": 20, "step": 1, "unit": "px",
+      "label": "Dot size",
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "dots_active_width",
+      "min": 4, "max": 60, "step": 1, "unit": "px",
+      "label": "Active dot width",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "dots_gap",
+      "min": 0, "max": 30, "step": 1, "unit": "px",
+      "label": "Gap between dots",
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "dots_spacing",
+      "min": 0, "max": 80, "step": 1, "unit": "px",
+      "label": "Space above dots",
+      "default": 24
+    },
+    { "type": "color", "id": "dots_color", "label": "Dot color", "default": "#ffffff" },
+    {
+      "type": "range",
+      "id": "dots_adjacent_opacity",
+      "min": 10, "max": 100, "step": 5, "unit": "%",
+      "label": "Dot opacity next to active",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "dots_fade_step",
+      "min": 0, "max": 50, "step": 5, "unit": "%",
+      "label": "Dot fade per step away",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "dots_min_opacity",
+      "min": 0, "max": 100, "step": 5, "unit": "%",
+      "label": "Dot minimum opacity",
+      "default": 35
+    },
+    { "type": "color", "id": "dots_active_color", "label": "Active dot color", "default": "#d4ff32" },
+
+    { "type": "header", "content": "Card" },
+    {
+      "type": "text",
+      "id": "image_ratio",
+      "label": "Image aspect ratio",
+      "info": "Width / height, e.g. 1074 / 1009 (matches the supplied athlete PNGs).",
+      "default": "1074 / 1009"
+    },
+    { "type": "checkbox", "id": "image_hover_zoom", "label": "Zoom image on hover", "default": false },
+    {
+      "type": "range",
+      "id": "panel_padding_x",
+      "min": 0, "max": 60, "step": 1, "unit": "px",
+      "label": "Name panel side padding (desktop)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_x_mobile",
+      "min": 0, "max": 40, "step": 1, "unit": "px",
+      "label": "Name panel side padding (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_y",
+      "min": 0, "max": 60, "step": 1, "unit": "px",
+      "label": "Name panel top/bottom padding (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_y_mobile",
+      "min": 0, "max": 40, "step": 1, "unit": "px",
+      "label": "Name panel top/bottom padding (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "first_name_size",
+      "min": 10, "max": 48, "step": 1, "unit": "px",
+      "label": "First name size (desktop)",
+      "default": 19
+    },
+    {
+      "type": "range",
+      "id": "first_name_size_mobile",
+      "min": 10, "max": 36, "step": 1, "unit": "px",
+      "label": "First name size (mobile)",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "first_name_weight",
+      "label": "First name weight",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "select",
+      "id": "last_name_font",
+      "label": "Last name font",
+      "options": [
+        { "value": "heading", "label": "Theme heading font" },
+        { "value": "body", "label": "Theme body font" },
+        { "value": "prohibition", "label": "Prohibition" }
+      ],
+      "default": "heading"
+    },
+    {
+      "type": "range",
+      "id": "last_name_size",
+      "min": 14, "max": 90, "step": 1, "unit": "px",
+      "label": "Last name size (desktop)",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "last_name_size_mobile",
+      "min": 14, "max": 60, "step": 1, "unit": "px",
+      "label": "Last name size (mobile)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "name_gap",
+      "min": -10, "max": 20, "step": 1, "unit": "px",
+      "label": "Gap first / last name",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "team_size",
+      "min": 10, "max": 32, "step": 1, "unit": "px",
+      "label": "Team size (desktop)",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "team_size_mobile",
+      "min": 10, "max": 28, "step": 1, "unit": "px",
+      "label": "Team size (mobile)",
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "team_weight",
+      "label": "Team weight",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "team_letter_spacing",
+      "min": -5, "max": 30, "step": 1,
+      "label": "Team letter spacing",
+      "info": "In 1/100 em.",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "team_gap",
+      "min": 0, "max": 30, "step": 1, "unit": "px",
+      "label": "Gap last name / team",
+      "default": 4
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#16181d" },
+    { "type": "color", "id": "accent_color", "label": "Subheading color", "default": "#d4ff32" },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#ffffff" },
+    { "type": "color", "id": "panel_background", "label": "Name panel background", "default": "#000000" },
+    { "type": "color", "id": "name_color", "label": "Name color", "default": "#ffffff" },
+    { "type": "color", "id": "team_color", "label": "Team color", "default": "#d4ff32" },
+
+    { "type": "header", "content": "Section" },
+    {
+      "type": "select",
+      "id": "container_size",
+      "label": "Container size",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "page-width", "label": "Page width" },
+        { "value": "full-screen", "label": "Full screen" }
+      ],
+      "default": "full-screen"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme_variant",
+      "options": [
+        { "value": "default", "label": "Use default color scheme" },
+        { "value": "own", "label": "Choose section color scheme" }
+      ],
+      "default": "default",
+      "label": "Color scheme variant"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "1",
+      "label": "Color scheme",
+      "visible_if": "{{ section.settings.color_scheme_variant == 'own' }}"
+    },
+    {
+      "type": "select",
+      "id": "section_spacing_top",
+      "label": "Top spacing",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "xxxs", "label": "XXXS" },
+        { "value": "xxs", "label": "XXS" },
+        { "value": "xs", "label": "XS" },
+        { "value": "s", "label": "S" },
+        { "value": "m", "label": "M" },
+        { "value": "l", "label": "L" },
+        { "value": "xl", "label": "XL" },
+        { "value": "xxl", "label": "XXL" },
+        { "value": "xxxl", "label": "XXXL" }
+      ],
+      "default": "m"
+    },
+    {
+      "type": "select",
+      "id": "section_spacing_bottom",
+      "label": "Bottom spacing",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "xxxs", "label": "XXXS" },
+        { "value": "xxs", "label": "XXS" },
+        { "value": "xs", "label": "XS" },
+        { "value": "s", "label": "S" },
+        { "value": "m", "label": "M" },
+        { "value": "l", "label": "L" },
+        { "value": "xl", "label": "XL" },
+        { "value": "xxl", "label": "XXL" },
+        { "value": "xxxl", "label": "XXXL" }
+      ],
+      "default": "m"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "athlete",
+      "name": "Athlete",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Transparent PNG, 1074 x 1009 recommended." },
+        { "type": "text", "id": "image_alt", "label": "Image alt text" },
+        { "type": "text", "id": "first_name", "label": "First name", "default": "JAMES" },
+        { "type": "text", "id": "last_name", "label": "Last name", "default": "HAGENS" },
+        { "type": "text", "id": "team", "label": "Team / achievement", "default": "BOSTON BRUINS" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ambassador carousel",
+      "blocks": [
+        { "type": "athlete", "settings": { "first_name": "JAMES", "last_name": "HAGENS", "team": "BOSTON BRUINS" } },
+        { "type": "athlete", "settings": { "first_name": "CHASE", "last_name": "REID", "team": "1st ROUND DRAFT PICK - SEATTLE KRAKEN" } },
+        { "type": "athlete", "settings": { "first_name": "SAMMY", "last_name": "NELSON", "team": "NTDP U17 U.S. NATIONAL TEAM" } },
+        { "type": "athlete", "settings": { "first_name": "WILL", "last_name": "LoSAURO", "team": "NTDP U17 U.S. NATIONAL TEAM" } },
+        { "type": "athlete", "settings": { "first_name": "DREW", "last_name": "DALEY", "team": "NTDP U17 U.S. NATIONAL TEAM" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
