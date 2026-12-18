@@ -64,31 +64,31 @@
       --bll-tabs-card-gap: 20px;
       --bll-tab-w: auto;
       --bll-tab-h: 36px;
-      --bll-tab-size: 14px;
-      --bll-tab-gap: 8px;
+      --bll-tab-size: 13px;
+      --bll-tab-gap: 14px;
       --bll-image-ratio: 4 / 3;
       --bll-image-title-size: 40px;
       --bll-image-title-pad: 20px;
       --bll-pad-x: 20px;
       --bll-pad-y: 24px;
-      --bll-eyebrow-size: 15px;
+      --bll-eyebrow-size: 14px;
       --bll-title-size: 32px;
       --bll-desc-size: 20px;
       --bll-divider-space: 26px;
       --bll-cols-gap: 28px;
       --bll-rating-size: 34px;
-      --bll-rating-label-size: 15px;
-      --bll-rating-gap: 24px;
+      --bll-rating-label-size: 14px;
+      --bll-rating-gap: 20px;
       --bll-bar-w: 100%;
       --bll-bar-h: 26px;
       --bll-spec-title-size: 30px;
       --bll-spec-value-size: 15px;
       --bll-spec-gap: 20px;
-      --bll-logo-h: 44px;
+      --bll-logo-h: 54px;
       --bll-feature-cols: 2;
-      --bll-feature-icon: 28px;
-      --bll-feature-size: 14px;
-      --bll-feature-row-gap: 14px;
+      --bll-feature-icon: 32px;
+      --bll-feature-size: 12px;
+      --bll-feature-row-gap: 16px;
       --bll-feature-col-gap: 12px;
       background-color: var(--bll-bg);
     }
@@ -111,7 +111,7 @@
         --bll-tab-h: 38px;
         --bll-tab-size: 16px;
         --bll-tab-gap: 20px;
-        --bll-image-title-size: 56px;
+        --bll-image-title-size: 48px;
         --bll-image-title-pad: 38px;
         --bll-pad-x: 42px;
         --bll-pad-y: 40px;
@@ -127,11 +127,11 @@
         --bll-spec-title-size: 40px;
         --bll-spec-value-size: 18px;
         --bll-spec-gap: 22px;
-        --bll-logo-h: 54px;
+        --bll-logo-h: 60px;
         --bll-feature-cols: 2;
-        --bll-feature-icon: 34px;
-        --bll-feature-size: 17px;
-        --bll-feature-row-gap: 22px;
+        --bll-feature-icon: 44px;
+        --bll-feature-size: 16px;
+        --bll-feature-row-gap: 10px;
         --bll-feature-col-gap: 40px;
       }
     }
@@ -149,10 +149,10 @@
     .section-{{ section.id }} .bll__heading p {
       margin: 0;
       max-width: 800px;
-      font-family: var(--gsc-headings-font-family);
+      font-family: 'Prohibition', sans-serif;
       font-size: var(--bll-heading-size);
       font-weight: var(--gsc-headings-font-weight, 400);
-      line-height: 0.95;
+      line-height: 1;
       letter-spacing: 0em;
       text-transform: uppercase;
       color: var(--bll-heading-color);
@@ -178,7 +178,7 @@
       color: #ffffff;
       font-family: var(--gsc-body-font-family);
       font-size: var(--bll-tab-size);
-      font-weight: 700;
+      font-weight: 600;
       line-height: 1;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -252,7 +252,7 @@
       }
 
       .section-{{ section.id }} .bll__media {
-        flex: 0 0 36%;
+        flex: 0 0 30%;
         aspect-ratio: auto;
       }
     }
@@ -347,7 +347,7 @@
     .section-{{ section.id }} .bll__rule {
       margin: var(--bll-divider-space) 0;
       border: 0;
-      border-block-start: 1px solid var(--bll-line);
+      border-block-start: 2px solid var(--bll-line);
     }
 
     /* Columns: ratings | vertical divider | specs. Stacked below md.
@@ -360,13 +360,13 @@
 
     .section-{{ section.id }} .bll__col-rule {
       display: block;
-      height: 1px;
+      height: 2px;
       background-color: var(--bll-line);
     }
 
     @media {% render 'media-queries', screen: 'md' %} {
       .section-{{ section.id }} .bll__cols {
-        grid-template-columns: auto 1px minmax(0, 1fr);
+        grid-template-columns: auto 2px minmax(0, 1fr);
       }
 
       .section-{{ section.id }} .bll__col-rule {
@@ -395,8 +395,8 @@
     .section-{{ section.id }} .bll__rating-head {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-block-end: 12px;
+      gap: 12px;
+      margin-block-end: 10px;
     }
 
     .section-{{ section.id }} .bll__rating-value {
@@ -496,7 +496,7 @@
       display: grid;
       grid-template-columns: repeat(var(--bll-feature-cols), minmax(0, max-content));
       gap: var(--bll-feature-row-gap) var(--bll-feature-col-gap);
-      margin: 22px 0 0;
+      margin: 10px 0 0;
       padding: 0;
       list-style: none;
     }
@@ -504,7 +504,7 @@
     .section-{{ section.id }} .bll__feature {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       font-family: var(--gsc-body-font-family);
       font-size: var(--bll-feature-size);
       font-weight: 500;
@@ -1627,31 +1627,57 @@
         {
           "type": "tier",
           "settings": {
-            "tab_label": "ESSENTIAL",
-            "image_title": "<p>Essential<br>Battlegear</p>",
-            "eyebrow": "EVERYDAY PROTECTION",
-            "title": "BUILT FOR EVERY PLAYER",
-            "rating_1_level": 7,
-            "rating_2_level": 5,
-            "rating_3_level": 5
+            "tab_label": "ESSENTIAL"
           }
         },
         {
           "type": "tier",
           "settings": {
             "tab_label": "ELEVATE",
-            "image_title": "<p>Elevate<br>Battlegear</p>",
-            "eyebrow": "STEP UP YOUR GAME",
-            "title": "MORE PROTECTION, MORE STYLE",
-            "rating_1_level": 9,
-            "rating_2_level": 7,
-            "rating_3_level": 7
+            "image_title": "",
+            "eyebrow": "",
+            "title": "",
+            "description": "",
+            "rating_1_label": "",
+            "rating_1_sublabel": "",
+            "rating_2_label": "",
+            "rating_2_sublabel": "",
+            "rating_3_label": "",
+            "rating_3_sublabel": "",
+            "spec_1_title": "",
+            "spec_1_value": "",
+            "spec_2_title": "",
+            "spec_2_value": "",
+            "features_title": "",
+            "feature_1_text": "",
+            "feature_2_text": "",
+            "feature_3_text": "",
+            "feature_4_text": ""
           }
         },
         {
           "type": "tier",
           "settings": {
-            "tab_label": "ELITE"
+            "tab_label": "ELITE",
+            "image_title": "",
+            "eyebrow": "",
+            "title": "",
+            "description": "",
+            "rating_1_label": "",
+            "rating_1_sublabel": "",
+            "rating_2_label": "",
+            "rating_2_sublabel": "",
+            "rating_3_label": "",
+            "rating_3_sublabel": "",
+            "spec_1_title": "",
+            "spec_1_value": "",
+            "spec_2_title": "",
+            "spec_2_value": "",
+            "features_title": "",
+            "feature_1_text": "",
+            "feature_2_text": "",
+            "feature_3_text": "",
+            "feature_4_text": ""
           }
         }
       ]
