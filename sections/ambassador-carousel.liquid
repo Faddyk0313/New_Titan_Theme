@@ -277,6 +277,11 @@
       cursor: pointer;
     }
 
+    /* TBG custom code — no focus ring after a tap/click; keep it for keyboard. */
+    .section-{{ section.id }} .amb__dots .solid-dots-carousel__solid-dot:focus:not(:focus-visible) {
+      outline: none;
+    }
+
     .section-{{ section.id }} .amb__dots .solid-dots-carousel__solid-dot-circle {
       width: {{ options.dots_size }}px;
       height: {{ options.dots_size }}px;
@@ -513,18 +518,58 @@
         });
       });
       if (widest) root.style.setProperty('--amb-min-card', `${widest}px`);
-      carousel.embla?.reInit();
+    };
+
+    /* TBG custom code — every snap keeps the side gap on the left (not only
+       the first card); trimSnaps then clamps the last snap so the gap moves
+       to the right edge. This Embla build only takes `align` as a fraction of
+       the viewport, so it's recalculated from the live gap on every resize. */
+    const viewport = root.querySelector('[data-carousel-viewport]');
+    const firstSlide = root.querySelector('.amb__slide');
+    const getAlign = () => {
+      const gap = firstSlide ? parseFloat(getComputedStyle(firstSlide).marginInlineStart) || 0 : 0;
+      const width = viewport ? viewport.clientWidth : 0;
+      return width ? gap / width : 0;
+    };
+
+    /* The component re-inits Embla with its own getOptions() (align read from
+       data-align), so wrap it once to keep the computed align on every re-init. */
+    const patchOptions = () => {
+      if (carousel.__ambAlignPatched || typeof carousel.getOptions !== 'function') return;
+      const baseOptions = carousel.getOptions;
+      carousel.getOptions = () => ({ ...baseOptions(), align: getAlign() });
+      carousel.__ambAlignPatched = true;
+    };
+
+    const updateLayout = () => {
+      measureMinWidth();
+      if (!carousel.embla) return;
+      patchOptions();
+      carousel.embla.reInit({ align: getAlign() });
     };
 
     measureMinWidth();
-    document.fonts?.ready.then(measureMinWidth);
+    document.fonts?.ready.then(updateLayout);
     let resizeTimer;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(measureMinWidth, 150);
+      resizeTimer = setTimeout(updateLayout, 150);
     });
 
     const dots = root.querySelector('[data-amb-dots]');
+
+    customElements.whenDefined('carousel-component').then(() => {
+      let attempts = 0;
+      const waitForEmbla = () => {
+        if (!carousel.embla) {
+          if (attempts++ < 60) requestAnimationFrame(waitForEmbla);
+          return;
+        }
+        updateLayout();
+      };
+      waitForEmbla();
+    });
+
     if (!dots) return;
 
     const syncDots = () => {
