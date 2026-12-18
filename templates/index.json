@@ -327,119 +327,6 @@
         "section_spacing_bottom": "m"
       }
     },
-    "baselayer_lineup_bll": {
-      "type": "baselayer-lineup",
-      "blocks": {
-        "tier_bll1": {
-          "type": "tier",
-          "settings": {
-            "tab_label": "ESSENTIAL",
-            "image": "shopify://shop_images/AJ-purple-banner.png",
-            "image_alt": "",
-            "image_focal_point": "object-position: center center;",
-            "logo_1": "shopify://shop_images/SCR-20261218-pvuz.png",
-            "logo_2": "shopify://shop_images/SCR-20261218-pvwm.png",
-            "feature_1_icon": "stretch",
-            "feature_1_image": "shopify://shop_images/SCR-20261218-pwoe.png",
-            "feature_2_icon": "wicking",
-            "feature_2_image": "shopify://shop_images/SCR-20261218-pwry.png",
-            "feature_3_icon": "thermo",
-            "feature_3_image": "shopify://shop_images/SCR-20261218-pwpw.png",
-            "feature_4_icon": "antimicrobial",
-            "feature_4_image": "shopify://shop_images/SCR-20261218-pwtn.png"
-          }
-        },
-        "tier_bll2": {
-          "type": "tier",
-          "settings": {
-            "tab_label": "ELEVATE",
-            "image_alt": "",
-            "image_focal_point": "object-position: center center;",
-            "image_title": "",
-            "eyebrow": "",
-            "title": "",
-            "description": "",
-            "rating_1_level": 9,
-            "rating_1_label": "",
-            "rating_1_sublabel": "",
-            "rating_2_level": 7,
-            "rating_2_label": "",
-            "rating_2_sublabel": "",
-            "rating_3_level": 7,
-            "rating_3_label": "",
-            "rating_3_sublabel": "",
-            "spec_1_title": "",
-            "spec_1_value": "",
-            "spec_2_title": "",
-            "spec_2_value": "",
-            "features_title": "",
-            "feature_1_icon": "stretch",
-            "feature_1_text": "",
-            "feature_2_icon": "wicking",
-            "feature_2_text": "",
-            "feature_3_icon": "thermo",
-            "feature_3_text": "",
-            "feature_4_icon": "antimicrobial",
-            "feature_4_text": ""
-          }
-        },
-        "tier_bll3": {
-          "type": "tier",
-          "settings": {
-            "tab_label": "ELITE",
-            "image_alt": "",
-            "image_focal_point": "object-position: center center;",
-            "image_title": "",
-            "eyebrow": "",
-            "title": "",
-            "description": "",
-            "rating_1_level": 9,
-            "rating_1_label": "",
-            "rating_1_sublabel": "",
-            "rating_2_level": 9,
-            "rating_2_label": "",
-            "rating_2_sublabel": "",
-            "rating_3_level": 7,
-            "rating_3_label": "",
-            "rating_3_sublabel": "",
-            "spec_1_title": "",
-            "spec_1_value": "",
-            "spec_2_title": "",
-            "spec_2_value": "",
-            "features_title": "",
-            "feature_1_icon": "stretch",
-            "feature_1_text": "",
-            "feature_2_icon": "wicking",
-            "feature_2_text": "",
-            "feature_3_icon": "thermo",
-            "feature_3_text": "",
-            "feature_4_icon": "antimicrobial",
-            "feature_4_text": ""
-          }
-        }
-      },
-      "block_order": [
-        "tier_bll1",
-        "tier_bll2",
-        "tier_bll3"
-      ],
-      "settings": {
-        "heading": "<p>Compare our<br/>baselayer lineup</p>",
-        "show_tabs": true,
-        "show_navigation_arrows": false,
-        "show_pagination_dots": true,
-        "tick_start_color": "#86cf6f",
-        "tick_end_color": "#e6f04a",
-        "background_color": "#16181d",
-        "card_background": "#1f2227",
-        "accent_color": "#d4ff32",
-        "container_size": "full-screen",
-        "color_scheme_variant": "default",
-        "color_scheme": "",
-        "section_spacing_top": "s",
-        "section_spacing_bottom": "s"
-      }
-    },
     "size_based_products_y9PAj4": {
       "type": "size-based-products",
       "disabled": true,
@@ -2144,7 +2031,6 @@
     "split_hero_gallery_LNJPMj",
     "stacked_hero_trio_ttCn9g",
     "ambassador_carousel_amb",
-    "baselayer_lineup_bll",
     "size_based_products_y9PAj4",
     "rich_text_9t6jXL",
     "featured_collection_pAiiWW",
