@@ -73,7 +73,7 @@
       --bll-pad-y: 24px;
       --bll-eyebrow-size: 15px;
       --bll-title-size: 32px;
-      --bll-desc-size: 15px;
+      --bll-desc-size: 20px;
       --bll-divider-space: 26px;
       --bll-cols-gap: 28px;
       --bll-rating-size: 34px;
@@ -96,7 +96,7 @@
     @media {% render 'media-queries', screen: 'md' %} {
       .section-{{ section.id }} {
         --bll-image-ratio: 16 / 9;
-        --bll-bar-w: 284px;
+        --bll-bar-w: 300px;
       }
     }
 
@@ -331,7 +331,7 @@
       margin-block-start: 16px;
       font-family: var(--gsc-body-font-family);
       font-size: var(--bll-desc-size);
-      font-weight: 500;
+      font-weight: 400;
       line-height: 1.05;
       color: var(--bll-body);
     }
