@@ -190,6 +190,50 @@
         "section_spacing_bottom": "none"
       }
     },
+    "baselayer_lineup_bll": {
+      "type": "baselayer-lineup",
+      "blocks": {
+        "tier_bll1": {
+          "type": "tier",
+          "settings": {
+            "tab_label": "ESSENTIAL",
+            "image_title": "<p>Essential<br>Battlegear</p>",
+            "eyebrow": "EVERYDAY PROTECTION",
+            "title": "BUILT FOR EVERY PLAYER",
+            "rating_1_level": 7,
+            "rating_2_level": 5,
+            "rating_3_level": 5
+          }
+        },
+        "tier_bll2": {
+          "type": "tier",
+          "settings": {
+            "tab_label": "ELEVATE",
+            "image_title": "<p>Elevate<br>Battlegear</p>",
+            "eyebrow": "STEP UP YOUR GAME",
+            "title": "MORE PROTECTION, MORE STYLE",
+            "rating_1_level": 9,
+            "rating_2_level": 7,
+            "rating_3_level": 7
+          }
+        },
+        "tier_bll3": {
+          "type": "tier",
+          "settings": {
+            "tab_label": "ELITE"
+          }
+        }
+      },
+      "block_order": [
+        "tier_bll1",
+        "tier_bll2",
+        "tier_bll3"
+      ],
+      "settings": {
+        "section_spacing_top": "xs",
+        "section_spacing_bottom": "xs"
+      }
+    },
     "ambassador_carousel_amb": {
       "type": "ambassador-carousel",
       "blocks": {
@@ -2031,6 +2075,7 @@
     "split_hero_gallery_LNJPMj",
     "stacked_hero_trio_ttCn9g",
     "ambassador_carousel_amb",
+    "baselayer_lineup_bll",
     "size_based_products_y9PAj4",
     "rich_text_9t6jXL",
     "featured_collection_pAiiWW",

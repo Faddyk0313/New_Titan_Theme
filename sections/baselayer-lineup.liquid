@@ -1,0 +1,1483 @@
+{%- comment -%}TBG custom code — Baselayer lineup compare carousel (tier tabs + tier slides){%- endcomment -%}
+{%- liquid
+  assign options = section.settings
+
+  assign color_scheme = settings.default_color_scheme
+  if options.color_scheme_variant == 'own'
+    assign color_scheme = options.color_scheme
+  endif
+
+  assign enable_content_slide_in = settings.enable_content_slide_in
+
+  case options.heading_font
+    when 'body'
+      assign heading_font = 'var(--gsc-body-font-family)'
+    when 'prohibition'
+      assign heading_font = "'Prohibition', sans-serif"
+    else
+      assign heading_font = 'var(--gsc-headings-font-family)'
+  endcase
+
+  assign total_ticks = options.rating_max_level | times: options.ticks_per_level
+
+  comment
+    TBG custom code — unique tab labels in block order; each tab jumps to the
+    first slide carrying its label.
+  endcomment
+  assign tab_labels = ''
+  assign tab_indexes = ''
+  for block in section.blocks
+    assign label = block.settings.tab_label | strip
+    if label == blank
+      continue
+    endif
+    assign label_key = '|' | append: label | append: '|'
+    assign tab_check = '|' | append: tab_labels | append: '|'
+    unless tab_check contains label_key
+      if tab_labels == blank
+        assign tab_labels = label
+        assign tab_indexes = forloop.index0 | append: ''
+      else
+        assign tab_labels = tab_labels | append: '|' | append: label
+        assign tab_indexes = tab_indexes | append: '|' | append: forloop.index0
+      endif
+    endunless
+  endfor
+  assign tab_label_list = tab_labels | split: '|'
+  assign tab_index_list = tab_indexes | split: '|'
+-%}
+
+{% capture css %}
+  {% style %}
+    /* TBG custom code */
+    .section-{{ section.id }} {
+      --gsc-section-spacing-top: var(--gsc-padding-block-{{ options.section_spacing_top }});
+      --gsc-section-spacing-bottom: var(--gsc-padding-block-{{ options.section_spacing_bottom }});
+      --bll-bg: {{ options.background_color }};
+      --bll-accent: {{ options.accent_color }};
+      --bll-heading-color: {{ options.heading_color }};
+      --bll-card-bg: {{ options.card_background }};
+      --bll-text: {{ options.text_color }};
+      --bll-body: {{ options.body_color }};
+      --bll-line: {{ options.divider_color }};
+      --bll-tick-off: {{ options.tick_inactive_color }};
+      --bll-header-pad: {{ options.header_padding_mobile }}px;
+      --bll-track-pad: {{ options.carousel_padding_mobile }}px;
+      --bll-heading-size: {{ options.heading_size_mobile }}px;
+      --bll-heading-tabs-gap: {{ options.heading_tabs_gap_mobile }}px;
+      --bll-tabs-card-gap: {{ options.tabs_card_gap_mobile }}px;
+      --bll-tab-w: auto;
+      --bll-tab-h: {{ options.tab_height_mobile }}px;
+      --bll-tab-size: {{ options.tab_size_mobile }}px;
+      --bll-tab-gap: {{ options.tab_gap_mobile }}px;
+      --bll-image-ratio: {{ options.image_ratio_mobile }};
+      --bll-image-title-size: {{ options.image_title_size_mobile }}px;
+      --bll-image-title-pad: {{ options.image_title_padding_mobile }}px;
+      --bll-pad-x: {{ options.content_padding_x_mobile }}px;
+      --bll-pad-y: {{ options.content_padding_y_mobile }}px;
+      --bll-eyebrow-size: {{ options.eyebrow_size_mobile }}px;
+      --bll-title-size: {{ options.title_size_mobile }}px;
+      --bll-desc-size: {{ options.description_size_mobile }}px;
+      --bll-divider-space: {{ options.divider_spacing_mobile }}px;
+      --bll-cols-gap: {{ options.columns_gap_mobile }}px;
+      --bll-rating-size: {{ options.rating_value_size_mobile }}px;
+      --bll-rating-label-size: {{ options.rating_label_size_mobile }}px;
+      --bll-rating-gap: {{ options.ratings_gap_mobile }}px;
+      --bll-bar-w: 100%;
+      --bll-bar-h: {{ options.bar_height_mobile }}px;
+      --bll-spec-title-size: {{ options.spec_title_size_mobile }}px;
+      --bll-spec-value-size: {{ options.spec_value_size_mobile }}px;
+      --bll-spec-gap: {{ options.specs_gap_mobile }}px;
+      --bll-logo-h: {{ options.logo_height_mobile }}px;
+      --bll-feature-cols: {{ options.features_columns_mobile }};
+      --bll-feature-icon: {{ options.feature_icon_size_mobile }}px;
+      --bll-feature-size: {{ options.feature_text_size_mobile }}px;
+      --bll-feature-row-gap: {{ options.features_row_gap_mobile }}px;
+      --bll-feature-col-gap: {{ options.features_column_gap_mobile }}px;
+      background-color: var(--bll-bg);
+    }
+
+    @media {% render 'media-queries', screen: 'md' %} {
+      .section-{{ section.id }} {
+        --bll-image-ratio: {{ options.image_ratio_tablet }};
+        --bll-bar-w: {{ options.bar_width }}px;
+      }
+    }
+
+    @media {% render 'media-queries', screen: 'lg' %} {
+      .section-{{ section.id }} {
+        --bll-header-pad: {{ options.header_padding }}px;
+        --bll-track-pad: {{ options.carousel_padding }}px;
+        --bll-heading-size: {{ options.heading_size }}px;
+        --bll-heading-tabs-gap: {{ options.heading_tabs_gap }}px;
+        --bll-tabs-card-gap: {{ options.tabs_card_gap }}px;
+        --bll-tab-w: {{ options.tab_width }}px;
+        --bll-tab-h: {{ options.tab_height }}px;
+        --bll-tab-size: {{ options.tab_size }}px;
+        --bll-tab-gap: {{ options.tab_gap }}px;
+        --bll-image-title-size: {{ options.image_title_size }}px;
+        --bll-image-title-pad: {{ options.image_title_padding }}px;
+        --bll-pad-x: {{ options.content_padding_x }}px;
+        --bll-pad-y: {{ options.content_padding_y }}px;
+        --bll-eyebrow-size: {{ options.eyebrow_size }}px;
+        --bll-title-size: {{ options.title_size }}px;
+        --bll-desc-size: {{ options.description_size }}px;
+        --bll-divider-space: {{ options.divider_spacing }}px;
+        --bll-cols-gap: {{ options.columns_gap }}px;
+        --bll-rating-size: {{ options.rating_value_size }}px;
+        --bll-rating-label-size: {{ options.rating_label_size }}px;
+        --bll-rating-gap: {{ options.ratings_gap }}px;
+        --bll-bar-h: {{ options.bar_height }}px;
+        --bll-spec-title-size: {{ options.spec_title_size }}px;
+        --bll-spec-value-size: {{ options.spec_value_size }}px;
+        --bll-spec-gap: {{ options.specs_gap }}px;
+        --bll-logo-h: {{ options.logo_height }}px;
+        --bll-feature-cols: 2;
+        --bll-feature-icon: {{ options.feature_icon_size }}px;
+        --bll-feature-size: {{ options.feature_text_size }}px;
+        --bll-feature-row-gap: {{ options.features_row_gap }}px;
+        --bll-feature-col-gap: {{ options.features_column_gap }}px;
+      }
+    }
+
+    /* --- Header ---------------------------------------------------------- */
+    .section-{{ section.id }} .bll__header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--bll-heading-tabs-gap);
+      padding-inline: var(--bll-header-pad);
+      margin-block-end: var(--bll-tabs-card-gap);
+    }
+
+    .section-{{ section.id }} .bll__heading,
+    .section-{{ section.id }} .bll__heading p {
+      margin: 0;
+      max-width: {{ options.heading_max_width }}px;
+      font-family: {{ heading_font }};
+      font-size: var(--bll-heading-size);
+      font-weight: {% if options.heading_font == 'body' %}700{% else %}var(--gsc-headings-font-weight, 400){% endif %};
+      line-height: {{ options.heading_line_height | divided_by: 100.0 }};
+      letter-spacing: {{ options.heading_letter_spacing | divided_by: 100.0 }}em;
+      text-transform: uppercase;
+      color: var(--bll-heading-color);
+    }
+
+    /* --- Tabs ------------------------------------------------------------ */
+    .section-{{ section.id }} .bll__tabs {
+      display: flex;
+      gap: var(--bll-tab-gap);
+    }
+
+    .section-{{ section.id }} .bll__tab {
+      flex: 1 1 0;
+      min-width: 0;
+      height: var(--bll-tab-h);
+      padding-inline: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: {{ options.tab_border_width }}px solid var(--bll-accent);
+      border-radius: {{ options.tab_radius }}px;
+      background-color: transparent;
+      color: {{ options.tab_text_color }};
+      font-family: var(--gsc-body-font-family);
+      font-size: var(--bll-tab-size);
+      font-weight: {{ options.tab_weight }};
+      line-height: 1;
+      letter-spacing: {{ options.tab_letter_spacing | divided_by: 100.0 }}em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    @media {% render 'media-queries', screen: 'lg' %} {
+      .section-{{ section.id }} .bll__tab {
+        flex: 0 0 var(--bll-tab-w);
+      }
+    }
+
+    .section-{{ section.id }} .bll__tab.is-active {
+      background-color: var(--bll-accent);
+      color: {{ options.tab_active_text_color }};
+    }
+
+    @media (hover: hover) {
+      .section-{{ section.id }} .bll__tab:not(.is-active):hover {
+        background-color: {{ options.accent_color | color_modify: 'alpha', 0.12 }};
+      }
+    }
+
+    .section-{{ section.id }} .bll__tab:focus-visible {
+      outline: 2px solid var(--bll-accent);
+      outline-offset: 3px;
+    }
+
+    /* --- Carousel -------------------------------------------------------- */
+    .section-{{ section.id }} .bll__carousel {
+      position: relative;
+    }
+
+    /* TBG custom code — one full card per view, no peek: each slide is the
+       full viewport and the side spacing is padding inside it, so the next
+       card never shows. */
+    .section-{{ section.id }} .bll__container {
+      align-items: stretch;
+    }
+
+    .section-{{ section.id }} .bll__slide {
+      flex: 0 0 100%;
+      min-width: 0;
+      padding-inline: var(--bll-track-pad);
+    }
+
+    /* --- Card ------------------------------------------------------------ */
+    .section-{{ section.id }} .bll__card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background-color: var(--bll-card-bg);
+      color: var(--bll-text);
+      overflow: hidden;
+    }
+
+    .section-{{ section.id }} .bll__media {
+      position: relative;
+      flex: 0 0 auto;
+      aspect-ratio: var(--bll-image-ratio);
+      overflow: hidden;
+      background-color: #000;
+    }
+
+    @media {% render 'media-queries', screen: 'lg' %} {
+      .section-{{ section.id }} .bll__card {
+        flex-direction: row;
+        min-height: {{ options.card_min_height }}px;
+      }
+
+      .section-{{ section.id }} .bll__media {
+        flex: 0 0 {{ options.image_width }}%;
+        aspect-ratio: auto;
+      }
+    }
+
+    .section-{{ section.id }} .bll__image,
+    .section-{{ section.id }} .bll__media .placeholder-svg {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .section-{{ section.id }} .bll__media .placeholder-svg {
+      background-color: {{ options.card_background | color_modify: 'alpha', 0.8 }};
+      fill: var(--bll-line);
+    }
+
+    .section-{{ section.id }} .bll__media::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 0;
+      height: {{ options.image_overlay_height }}%;
+      background: linear-gradient(to top, rgba(0, 0, 0, {{ options.image_overlay_opacity | divided_by: 100.0 }}), rgba(0, 0, 0, 0));
+      pointer-events: none;
+    }
+
+    .section-{{ section.id }} .bll__image-title {
+      position: absolute;
+      z-index: 1;
+      inset: auto var(--bll-image-title-pad) var(--bll-image-title-pad) var(--bll-image-title-pad);
+      margin: 0;
+      font-family: var(--gsc-headings-font-family);
+      font-size: var(--bll-image-title-size);
+      font-weight: var(--gsc-headings-font-weight, 400);
+      line-height: {{ options.image_title_line_height | divided_by: 100.0 }};
+      text-transform: uppercase;
+      color: {{ options.image_title_color }};
+    }
+
+    .section-{{ section.id }} .bll__image-title p {
+      margin: 0;
+    }
+
+    .section-{{ section.id }} .bll__content {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: var(--bll-pad-y) var(--bll-pad-x);
+    }
+
+    .section-{{ section.id }} .bll__eyebrow {
+      margin: 0;
+      font-family: var(--gsc-body-font-family);
+      font-size: var(--bll-eyebrow-size);
+      font-weight: {{ options.eyebrow_weight }};
+      line-height: 1.1;
+      letter-spacing: {{ options.eyebrow_letter_spacing | divided_by: 100.0 }}em;
+      text-transform: uppercase;
+      color: var(--bll-accent);
+    }
+
+    .section-{{ section.id }} .bll__title {
+      margin: {{ options.eyebrow_title_gap }}px 0 0;
+      font-family: var(--gsc-headings-font-family);
+      font-size: var(--bll-title-size);
+      font-weight: var(--gsc-headings-font-weight, 400);
+      line-height: 0.95;
+      text-transform: uppercase;
+      color: var(--bll-text);
+    }
+
+    .section-{{ section.id }} .bll__desc {
+      margin-block-start: {{ options.title_description_gap }}px;
+      font-family: var(--gsc-body-font-family);
+      font-size: var(--bll-desc-size);
+      font-weight: {{ options.description_weight }};
+      line-height: {{ options.description_line_height | divided_by: 100.0 }};
+      color: var(--bll-body);
+    }
+
+    .section-{{ section.id }} .bll__desc p {
+      margin: 0;
+    }
+
+    .section-{{ section.id }} .bll__desc p + p {
+      margin-block-start: 0.6em;
+    }
+
+    .section-{{ section.id }} .bll__rule {
+      margin: var(--bll-divider-space) 0;
+      border: 0;
+      border-block-start: {{ options.divider_width }}px solid var(--bll-line);
+    }
+
+    /* Columns: ratings | vertical divider | specs. Stacked below md.
+       TBG custom code — mobile: divider turns horizontal between ratings and specs. */
+    .section-{{ section.id }} .bll__cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--bll-cols-gap);
+    }
+
+    .section-{{ section.id }} .bll__col-rule {
+      display: block;
+      height: {{ options.divider_width }}px;
+      background-color: var(--bll-line);
+    }
+
+    @media {% render 'media-queries', screen: 'md' %} {
+      .section-{{ section.id }} .bll__cols {
+        grid-template-columns: auto {{ options.divider_width }}px minmax(0, 1fr);
+      }
+
+      .section-{{ section.id }} .bll__col-rule {
+        height: auto;
+      }
+    }
+
+    /* --- Ratings --------------------------------------------------------- */
+    /* TBG custom code — mobile: ratings in a 2-column grid; md+: one column. */
+    .section-{{ section.id }} .bll__ratings {
+      display: grid;
+      grid-template-columns: repeat({{ options.ratings_columns_mobile }}, minmax(0, 1fr));
+      gap: var(--bll-rating-gap) {{ options.ratings_column_gap_mobile }}px;
+      min-width: 0;
+    }
+
+    @media {% render 'media-queries', screen: 'md' %} {
+      .section-{{ section.id }} .bll__ratings {
+        display: flex;
+        flex-direction: column;
+        gap: var(--bll-rating-gap);
+      }
+    }
+
+    .section-{{ section.id }} .bll__rating-head {
+      display: flex;
+      align-items: center;
+      gap: {{ options.rating_value_label_gap }}px;
+      margin-block-end: {{ options.rating_bar_gap }}px;
+    }
+
+    .section-{{ section.id }} .bll__rating-value {
+      flex: 0 0 auto;
+      font-family: var(--gsc-headings-font-family);
+      font-size: var(--bll-rating-size);
+      font-weight: var(--gsc-headings-font-weight, 400);
+      line-height: 0.85;
+      color: var(--bll-text);
+    }
+
+    .section-{{ section.id }} .bll__rating-label {
+      margin: 0;
+      font-family: var(--gsc-body-font-family);
+      font-size: var(--bll-rating-label-size);
+      font-weight: {{ options.rating_label_weight }};
+      line-height: 0.95;
+      letter-spacing: {{ options.rating_label_letter_spacing | divided_by: 100.0 }}em;
+      text-transform: uppercase;
+      color: var(--bll-text);
+    }
+
+    .section-{{ section.id }} .bll__rating-label span {
+      display: block;
+    }
+
+    .section-{{ section.id }} .bll__bar {
+      display: flex;
+      justify-content: space-between;
+      width: var(--bll-bar-w);
+      max-width: 100%;
+      height: var(--bll-bar-h);
+    }
+
+    .section-{{ section.id }} .bll__tick {
+      flex: 0 0 {{ options.tick_width }}px;
+      background-color: var(--bll-tick-off);
+    }
+
+    /* TBG custom code — filled ticks shift from start to end color along the
+       bar (--p = tick position, set per tick). */
+    .section-{{ section.id }} .bll__tick.is-on {
+      background-color: {{ options.tick_end_color }};
+      background-color: color-mix(in srgb, {{ options.tick_end_color }} var(--p, 100%), {{ options.tick_start_color }});
+    }
+
+    /* --- Specs ----------------------------------------------------------- */
+    .section-{{ section.id }} .bll__specs {
+      display: flex;
+      flex-direction: column;
+      gap: var(--bll-spec-gap);
+      min-width: 0;
+    }
+
+    .section-{{ section.id }} .bll__spec-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px {{ options.logos_gap }}px;
+    }
+
+    .section-{{ section.id }} .bll__spec-title {
+      margin: 0;
+      font-family: var(--gsc-headings-font-family);
+      font-size: var(--bll-spec-title-size);
+      font-weight: var(--gsc-headings-font-weight, 400);
+      line-height: 0.95;
+      text-transform: uppercase;
+      color: var(--bll-text);
+    }
+
+    .section-{{ section.id }} .bll__spec-value {
+      margin: {{ options.spec_title_value_gap }}px 0 0;
+      font-family: var(--gsc-body-font-family);
+      font-size: var(--bll-spec-value-size);
+      font-weight: {{ options.spec_value_weight }};
+      line-height: 1.1;
+      letter-spacing: {{ options.spec_value_letter_spacing | divided_by: 100.0 }}em;
+      text-transform: uppercase;
+      color: var(--bll-accent);
+    }
+
+    .section-{{ section.id }} .bll__logos {
+      display: flex;
+      align-items: center;
+      gap: {{ options.logos_gap }}px;
+    }
+
+    .section-{{ section.id }} .bll__logo {
+      display: block;
+      width: auto;
+      height: var(--bll-logo-h);
+      object-fit: contain;
+    }
+
+    .section-{{ section.id }} .bll__features {
+      display: grid;
+      grid-template-columns: repeat(var(--bll-feature-cols), minmax(0, max-content));
+      gap: var(--bll-feature-row-gap) var(--bll-feature-col-gap);
+      margin: {{ options.features_title_gap }}px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .section-{{ section.id }} .bll__feature {
+      display: flex;
+      align-items: center;
+      gap: {{ options.feature_icon_gap }}px;
+      font-family: var(--gsc-body-font-family);
+      font-size: var(--bll-feature-size);
+      font-weight: {{ options.feature_text_weight }};
+      line-height: 1;
+      letter-spacing: {{ options.feature_letter_spacing | divided_by: 100.0 }}em;
+      text-transform: uppercase;
+      color: var(--bll-body);
+    }
+
+    .section-{{ section.id }} .bll__feature-icon {
+      flex: 0 0 var(--bll-feature-icon);
+      width: var(--bll-feature-icon);
+      height: var(--bll-feature-icon);
+      color: var(--bll-accent);
+    }
+
+    .section-{{ section.id }} .bll__feature-icon svg,
+    .section-{{ section.id }} .bll__feature-icon img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .section-{{ section.id }} .bll__feature-text p {
+      margin: 0;
+    }
+
+    /* --- Dots ------------------------------------------------------------ */
+    .section-{{ section.id }} .bll__dots {
+      max-width: none;
+      display: flex;
+      justify-content: center;
+      margin-inline: auto;
+      margin-block-start: {{ options.dots_spacing }}px;
+    }
+
+    .section-{{ section.id }} .bll__dots.is-hidden,
+    .section-{{ section.id }} .bll__dots .solid-dots-carousel__solid-dot.is-hidden {
+      display: none;
+    }
+
+    /* TBG custom code — keep the theme's dots Embla static (see ambassador-carousel). */
+    .section-{{ section.id }} .bll__dots .solid-dots-carousel__viewport {
+      overflow: visible;
+    }
+
+    .section-{{ section.id }} .bll__dots .solid-dots-carousel__container {
+      transform: none !important;
+      display: flex;
+      align-items: center;
+      gap: {{ options.dots_gap }}px;
+    }
+
+    .section-{{ section.id }} .bll__dots .solid-dots-carousel__solid-dot {
+      width: auto;
+      height: auto;
+      padding-block: 8px;
+      cursor: pointer;
+    }
+
+    .section-{{ section.id }} .bll__dots .solid-dots-carousel__solid-dot-circle {
+      width: {{ options.dots_size }}px;
+      height: {{ options.dots_size }}px;
+      border-radius: {{ options.dots_size }}px;
+      background-color: {{ options.dots_color }};
+      opacity: {{ options.dots_opacity | divided_by: 100.0 }};
+      transition: width 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
+    }
+
+    .section-{{ section.id }} .bll__dots .solid-dots-carousel__solid-dot.is-primary .solid-dots-carousel__solid-dot-circle {
+      width: {{ options.dots_active_width }}px;
+      background-color: {{ options.dots_active_color }};
+      opacity: 1;
+    }
+
+    /* --- Arrows ---------------------------------------------------------- */
+    .section-{{ section.id }} .bll__btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: {{ options.arrow_size }}px;
+      height: {{ options.arrow_size }}px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background-color: var(--bll-card-bg);
+      color: var(--bll-text);
+      cursor: pointer;
+    }
+
+    .section-{{ section.id }} .bll__btn[disabled] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .section-{{ section.id }} .bll__btn--prev {
+      inset-inline-start: calc(var(--bll-track-pad) + 8px);
+    }
+
+    .section-{{ section.id }} .bll__btn--next {
+      inset-inline-end: calc(var(--bll-track-pad) + 8px);
+    }
+
+    .section-{{ section.id }} .bll__chevron {
+      width: 40%;
+      height: 40%;
+    }
+  {% endstyle %}
+{% endcapture %}
+
+{% render 'inline-css-minifier', css: css %}
+
+<div class='section-{{ section.id }} section color-{{ color_scheme }} spacing-block'>
+  <div class='container container--{{ options.container_size }}'>
+    {%- if options.heading != blank or tab_labels != blank -%}
+      <div class='bll__header'>
+        {%- if options.heading != blank -%}
+          <div
+            class='bll__heading {% if enable_content_slide_in %}scroll-trigger animate--slide-in{% endif %}'
+            style='--gsc-animation-order: 1;'
+            role='heading'
+            aria-level='2'
+          >
+            {{ options.heading }}
+          </div>
+        {%- endif -%}
+
+        {%- if options.show_tabs and tab_labels != blank -%}
+          <div
+            class='bll__tabs {% if enable_content_slide_in %}scroll-trigger animate--slide-in{% endif %}'
+            style='--gsc-animation-order: 2;'
+            role='tablist'
+          >
+            {%- for tab in tab_label_list -%}
+              <button
+                type='button'
+                class='bll__tab {% if tab_index_list[forloop.index0] == '0' %}is-active{% endif %}'
+                role='tab'
+                aria-selected='{% if tab_index_list[forloop.index0] == '0' %}true{% else %}false{% endif %}'
+                aria-controls='bll-carousel-{{ section.id }}'
+                data-bll-tab='{{ tab | escape }}'
+                data-bll-slide='{{ tab_index_list[forloop.index0] }}'
+              >
+                {{ tab }}
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <carousel-component
+        id='bll-carousel-{{ section.id }}'
+        class='carousel bll__carousel'
+        data-section-id='{{ section.id }}'
+        data-contain-scroll='trimSnaps'
+        data-draggable
+        data-align='start'
+        data-axis='x'
+        data-slides-to-scroll='1'
+      >
+        {%- if options.show_navigation_arrows -%}
+          <carousel-button
+            class='carousel__btn bll__btn bll__btn--prev'
+            data-direction='prev'
+            tabindex='0'
+            aria-label='{{ 'accessibility.prev_slide' | t }}'
+          >
+            {%- render 'icon', icon_name: 'chevron', class: 'bll__chevron x-flip', stroke_width: 1 -%}
+          </carousel-button>
+        {%- endif -%}
+
+        <div class='carousel__viewport embla' data-carousel-viewport>
+          <div class='carousel__container bll__container' data-carousel-container>
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign b = block.settings
+                assign alt = b.image_alt | default: b.image.alt
+                if alt == blank
+                  assign alt = b.image_title | strip_html
+                endif
+              -%}
+              <div
+                class='carousel__slide bll__slide'
+                data-bll-tab='{{ b.tab_label | strip | escape }}'
+                {{ block.shopify_attributes }}
+              >
+                <article class='bll__card'>
+                  <div class='bll__media'>
+                    {%- if b.image != blank -%}
+                      {{
+                        b.image
+                        | image_url: width: 1400
+                        | image_tag:
+                          class: 'bll__image',
+                          alt: alt,
+                          loading: 'lazy',
+                          widths: '480, 720, 900, 1100, 1400',
+                          sizes: '(min-width: 992px) 40vw, 90vw',
+                          style: b.image_focal_point
+                      }}
+                    {%- else -%}
+                      {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                    {%- endif -%}
+
+                    {%- if b.image_title != blank -%}
+                      <div class='bll__image-title'>{{ b.image_title }}</div>
+                    {%- endif -%}
+                  </div>
+
+                  <div class='bll__content'>
+                    {%- if b.eyebrow != blank -%}
+                      <p class='bll__eyebrow'>{{ b.eyebrow }}</p>
+                    {%- endif -%}
+                    {%- if b.title != blank -%}
+                      <h3 class='bll__title'>{{ b.title }}</h3>
+                    {%- endif -%}
+                    {%- if b.description != blank -%}
+                      <div class='bll__desc'>{{ b.description }}</div>
+                    {%- endif -%}
+
+                    <hr class='bll__rule'>
+
+                    <div class='bll__cols'>
+                      <div class='bll__ratings'>
+                        {%- for i in (1..3) -%}
+                          {%- liquid
+                            assign level_key = 'rating_' | append: i | append: '_level'
+                            assign label_key = 'rating_' | append: i | append: '_label'
+                            assign sub_key = 'rating_' | append: i | append: '_sublabel'
+                            assign level = b[level_key]
+                            assign label = b[label_key]
+                            assign sublabel = b[sub_key]
+                            if label == blank and sublabel == blank
+                              continue
+                            endif
+                            if level > options.rating_max_level
+                              assign level = options.rating_max_level
+                            endif
+                            assign on_ticks = level | times: options.ticks_per_level
+                          -%}
+                          <div class='bll__rating'>
+                            <div class='bll__rating-head'>
+                              <span class='bll__rating-value'>{{ options.rating_prefix }}{{ level }}</span>
+                              <p class='bll__rating-label'>
+                                {%- if label != blank -%}<span>{{ label }}</span>{%- endif -%}
+                                {%- if sublabel != blank -%}<span>{{ sublabel }}</span>{%- endif -%}
+                              </p>
+                            </div>
+                            <div
+                              class='bll__bar'
+                              role='img'
+                              aria-label='{{ options.rating_prefix }}{{ level }} / {{ options.rating_prefix }}{{ options.rating_max_level }}'
+                            >
+                              {%- for t in (1..total_ticks) -%}
+                                {%- liquid
+                                  # TBG custom code — tick position in the gradient (0–100)
+                                  assign tick_den = total_ticks | minus: 1 | at_least: 1
+                                  assign tick_pct = t | minus: 1 | times: 100 | divided_by: tick_den
+                                -%}
+                                <span
+                                  class='bll__tick{% if t <= on_ticks %} is-on{% endif %}'
+                                  style='--p: {{ tick_pct }}%;'
+                                ></span>
+                              {%- endfor -%}
+                            </div>
+                          </div>
+                        {%- endfor -%}
+                      </div>
+
+                      <span class='bll__col-rule' aria-hidden='true'></span>
+
+                      <div class='bll__specs'>
+                        {%- for i in (1..2) -%}
+                          {%- liquid
+                            assign title_key = 'spec_' | append: i | append: '_title'
+                            assign value_key = 'spec_' | append: i | append: '_value'
+                            assign spec_title = b[title_key]
+                            assign spec_value = b[value_key]
+                            if spec_title == blank and spec_value == blank
+                              continue
+                            endif
+                            assign has_logos = false
+                            if i == 2
+                              if b.logo_1 != blank or b.logo_2 != blank or b.logo_3 != blank
+                                assign has_logos = true
+                              endif
+                            endif
+                          -%}
+                          <div class='bll__spec{% if has_logos %} bll__spec-row{% endif %}'>
+                            <div>
+                              {%- if spec_title != blank -%}
+                                <p class='bll__spec-title'>{{ spec_title }}</p>
+                              {%- endif -%}
+                              {%- if spec_value != blank -%}
+                                <p class='bll__spec-value'>{{ spec_value }}</p>
+                              {%- endif -%}
+                            </div>
+                            {%- if has_logos -%}
+                              <div class='bll__logos'>
+                                {%- for n in (1..3) -%}
+                                  {%- assign logo_key = 'logo_' | append: n -%}
+                                  {%- assign logo = b[logo_key] -%}
+                                  {%- if logo != blank -%}
+                                    {{
+                                      logo
+                                      | image_url: height: 200
+                                      | image_tag: class: 'bll__logo', loading: 'lazy', alt: logo.alt
+                                    }}
+                                  {%- endif -%}
+                                {%- endfor -%}
+                              </div>
+                            {%- endif -%}
+                          </div>
+                        {%- endfor -%}
+
+                        {%- liquid
+                          assign has_features = false
+                          for i in (1..4)
+                            assign text_key = 'feature_' | append: i | append: '_text'
+                            if b[text_key] != blank
+                              assign has_features = true
+                            endif
+                          endfor
+                        -%}
+                        {%- if has_features -%}
+                          <div class='bll__spec'>
+                            {%- if b.features_title != blank -%}
+                              <p class='bll__spec-title'>{{ b.features_title }}</p>
+                            {%- endif -%}
+                            <ul class='bll__features'>
+                              {%- for i in (1..4) -%}
+                                {%- liquid
+                                  assign text_key = 'feature_' | append: i | append: '_text'
+                                  assign icon_key = 'feature_' | append: i | append: '_icon'
+                                  assign image_key = 'feature_' | append: i | append: '_image'
+                                  assign f_text = b[text_key]
+                                  assign f_icon = b[icon_key]
+                                  assign f_image = b[image_key]
+                                  if f_text == blank
+                                    continue
+                                  endif
+                                -%}
+                                <li class='bll__feature'>
+                                  {%- if f_image != blank or f_icon != 'none' -%}
+                                    <span class='bll__feature-icon' aria-hidden='true'>
+                                      {%- if f_image != blank -%}
+                                        {{ f_image | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
+                                      {%- else -%}
+                                        {%- case f_icon -%}
+                                          {%- when 'stretch' -%}
+                                            <svg viewBox='0 0 48 48' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='5' width='38' height='38'/><path d='M12 12l9 9M12 12h6M12 12v6M36 12l-9 9M36 12h-6M36 12v6M12 36l9-9M12 36h6M12 36v-6M36 36l-9-9M36 36h-6M36 36v-6'/></svg>
+                                          {%- when 'wicking' -%}
+                                            <svg viewBox='0 0 48 48' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 30h40M4 37h40M10 26v15M18 26v15M30 26v15M38 26v15M24 22V4M24 4l-3 4M24 4l3 4M14 22V9M14 9l-3 4M14 9l3 4M34 22V9M34 9l-3 4M34 9l3 4'/></svg>
+                                          {%- when 'thermo' -%}
+                                            <svg viewBox='0 0 48 48' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M20 30V8a4 4 0 0 1 8 0v22a7 7 0 1 1-8 0z'/><path d='M24 14v19M28 12h4M28 17h3M28 22h4'/><circle cx='24' cy='35' r='3'/><path d='M4 44h40M8 44c2-3 5-4 9-4M40 44c-2-3-5-4-9-4'/></svg>
+                                          {%- when 'antimicrobial' -%}
+                                            <svg viewBox='0 0 48 48' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='24' cy='24' r='20'/><path d='M10 10l28 28'/><circle cx='24' cy='24' r='8'/><path d='M24 12v4M24 32v4M12 24h4M32 24h4M15.5 15.5l2.8 2.8M29.7 29.7l2.8 2.8M15.5 32.5l2.8-2.8M29.7 18.3l2.8-2.8'/></svg>
+                                          {%- when 'shield' -%}
+                                            <svg viewBox='0 0 48 48' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z'/><path d='M17 24l5 5 9-10'/></svg>
+                                          {%- when 'feather' -%}
+                                            <svg viewBox='0 0 48 48' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M40 8C26 8 12 18 12 34v6M12 34c14 0 24-10 28-26M18 28h12M22 22h12'/></svg>
+                                        {%- endcase -%}
+                                      {%- endif -%}
+                                    </span>
+                                  {%- endif -%}
+                                  <span class='bll__feature-text'>{{ f_text }}</span>
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          </div>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+
+        {%- if options.show_navigation_arrows -%}
+          <carousel-button
+            class='carousel__btn bll__btn bll__btn--next'
+            data-direction='next'
+            tabindex='0'
+            aria-label='{{ 'accessibility.next_slide' | t }}'
+          >
+            {%- render 'icon', icon_name: 'chevron', class: 'bll__chevron', stroke_width: 1 -%}
+          </carousel-button>
+        {%- endif -%}
+
+        {%- if options.show_pagination_dots and section.blocks.size > 1 -%}
+          <carousel-dots
+            class='solid-dots-carousel bll__dots is-hidden'
+            data-bll-dots
+            data-contain-scroll='keepSnaps'
+            data-align='center'
+            data-axis='x'
+          >
+            <div class='solid-dots-carousel__viewport embla' data-carousel-viewport>
+              <div class='solid-dots-carousel__container' data-carousel-container>
+                {%- for block in section.blocks -%}
+                  <div
+                    class='solid-dots-carousel__solid-dot {% if forloop.first %}is-primary{% endif %}'
+                    tabindex='0'
+                    data-carousel-dot
+                    data-dot-index='{{ forloop.index0 }}'
+                  >
+                    <div class='solid-dots-carousel__solid-dot-circle'></div>
+                  </div>
+                {%- endfor -%}
+              </div>
+            </div>
+          </carousel-dots>
+        {%- endif -%}
+      </carousel-component>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- comment -%}
+  TBG custom code — tabs drive the carousel (jump to the tier's first slide)
+  and follow it (active tab = current slide's tier). Dots: one per real snap,
+  hidden when nothing scrolls.
+{%- endcomment -%}
+<script>
+  (() => {
+    const root = document.querySelector('.section-{{ section.id }}');
+    if (!root) return;
+
+    const carousel = root.querySelector('carousel-component');
+    if (!carousel) return;
+
+    const tabs = [...root.querySelectorAll('[data-bll-tab][role="tab"]')];
+    const slides = [...root.querySelectorAll('.bll__slide')];
+    const dots = root.querySelector('[data-bll-dots]');
+
+    const sync = () => {
+      const embla = carousel.embla;
+      if (!embla) return;
+
+      /* Slide shown at the start edge of the current snap. */
+      const snapIndex = embla.selectedScrollSnap();
+      const slideIndex = embla.internalEngine?.().slideRegistry?.[snapIndex]?.[0] ?? snapIndex;
+      const tier = slides[slideIndex]?.dataset.bllTab;
+
+      tabs.forEach((tab) => {
+        const active = tab.dataset.bllTab === tier;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      if (dots) {
+        const snapCount = embla.scrollSnapList().length;
+        const overflows = embla.canScrollNext() || embla.canScrollPrev();
+        dots.classList.toggle('is-hidden', !overflows);
+        dots.querySelectorAll('[data-carousel-dot]').forEach((dot, index) => {
+          dot.classList.toggle('is-hidden', index >= snapCount);
+        });
+      }
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const embla = carousel.embla;
+        if (!embla) return;
+        const target = Number(tab.dataset.bllSlide) || 0;
+        /* Map slide -> snap (trimSnaps can merge trailing slides). */
+        const registry = embla.internalEngine?.().slideRegistry;
+        const snap = registry ? registry.findIndex((group) => group.includes(target)) : target;
+        embla.scrollTo(snap < 0 ? target : snap);
+      });
+    });
+
+    customElements.whenDefined('carousel-component').then(() => {
+      let attempts = 0;
+
+      const bind = () => {
+        if (!carousel.embla) {
+          if (attempts++ < 60) requestAnimationFrame(bind);
+          return;
+        }
+
+        sync();
+        carousel.embla.on('reInit', sync);
+        carousel.embla.on('resize', sync);
+        carousel.embla.on('select', sync);
+      };
+
+      bind();
+    });
+
+    document.fonts?.ready.then(sync);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Baselayer lineup",
+  "tag": "section",
+  "class": "baselayer-lineup-section",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Compare our<br>baselayer lineup</p>"
+    },
+    {
+      "type": "select",
+      "id": "heading_font",
+      "label": "Heading font",
+      "options": [
+        { "value": "heading", "label": "Theme heading font" },
+        { "value": "body", "label": "Theme body font" },
+        { "value": "prohibition", "label": "Prohibition" }
+      ],
+      "default": "heading"
+    },
+    { "type": "range", "id": "heading_size", "min": 20, "max": 120, "step": 1, "unit": "px", "label": "Heading size (desktop)", "default": 48 },
+    { "type": "range", "id": "heading_size_mobile", "min": 16, "max": 80, "step": 1, "unit": "px", "label": "Heading size (mobile)", "default": 36 },
+    { "type": "range", "id": "heading_line_height", "min": 70, "max": 150, "step": 5, "unit": "%", "label": "Heading line height", "default": 95 },
+    { "type": "range", "id": "heading_letter_spacing", "min": -5, "max": 20, "step": 1, "label": "Heading letter spacing", "info": "In 1/100 em.", "default": 0 },
+    { "type": "range", "id": "heading_max_width", "min": 200, "max": 1400, "step": 20, "unit": "px", "label": "Heading max width", "default": 800 },
+    { "type": "range", "id": "heading_tabs_gap", "min": 0, "max": 100, "step": 1, "unit": "px", "label": "Gap heading / tabs (desktop)", "default": 36 },
+    { "type": "range", "id": "heading_tabs_gap_mobile", "min": 0, "max": 100, "step": 1, "unit": "px", "label": "Gap heading / tabs (mobile)", "default": 24 },
+    { "type": "range", "id": "tabs_card_gap", "min": 0, "max": 100, "step": 1, "unit": "px", "label": "Gap tabs / slides (desktop)", "default": 30 },
+    { "type": "range", "id": "tabs_card_gap_mobile", "min": 0, "max": 100, "step": 1, "unit": "px", "label": "Gap tabs / slides (mobile)", "default": 20 },
+    { "type": "range", "id": "header_padding", "min": 0, "max": 160, "step": 2, "unit": "px", "label": "Header side padding (desktop)", "default": 54 },
+    { "type": "range", "id": "header_padding_mobile", "min": 0, "max": 80, "step": 2, "unit": "px", "label": "Header side padding (mobile)", "default": 20 },
+
+    { "type": "header", "content": "Tabs" },
+    { "type": "checkbox", "id": "show_tabs", "label": "Show tabs", "info": "One tab per unique slide 'Tab label'.", "default": true },
+    { "type": "range", "id": "tab_width", "min": 80, "max": 400, "step": 4, "unit": "px", "label": "Tab width (desktop)", "info": "Mobile tabs share the row equally.", "default": 200 },
+    { "type": "range", "id": "tab_height", "min": 24, "max": 80, "step": 1, "unit": "px", "label": "Tab height (desktop)", "default": 38 },
+    { "type": "range", "id": "tab_height_mobile", "min": 24, "max": 80, "step": 1, "unit": "px", "label": "Tab height (mobile)", "default": 36 },
+    { "type": "range", "id": "tab_size", "min": 10, "max": 30, "step": 1, "unit": "px", "label": "Tab text size (desktop)", "default": 16 },
+    { "type": "range", "id": "tab_size_mobile", "min": 10, "max": 24, "step": 1, "unit": "px", "label": "Tab text size (mobile)", "default": 14 },
+    {
+      "type": "select",
+      "id": "tab_weight",
+      "label": "Tab text weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "700"
+    },
+    { "type": "range", "id": "tab_letter_spacing", "min": -5, "max": 30, "step": 1, "label": "Tab letter spacing", "info": "In 1/100 em.", "default": 4 },
+    { "type": "range", "id": "tab_gap", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Gap between tabs (desktop)", "default": 20 },
+    { "type": "range", "id": "tab_gap_mobile", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Gap between tabs (mobile)", "default": 8 },
+    { "type": "range", "id": "tab_border_width", "min": 0, "max": 6, "step": 1, "unit": "px", "label": "Tab border width", "default": 2 },
+    { "type": "range", "id": "tab_radius", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Tab corner radius", "default": 0 },
+    { "type": "color", "id": "tab_text_color", "label": "Tab text color", "default": "#ffffff" },
+    { "type": "color", "id": "tab_active_text_color", "label": "Active tab text color", "default": "#16181d" },
+
+    { "type": "header", "content": "Carousel" },
+    { "type": "range", "id": "carousel_padding", "min": 0, "max": 160, "step": 2, "unit": "px", "label": "Carousel side padding (desktop)", "default": 16 },
+    { "type": "range", "id": "carousel_padding_mobile", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Carousel side padding (mobile)", "default": 16 },
+    { "type": "checkbox", "id": "show_navigation_arrows", "label": "Show navigation arrows", "default": false },
+    { "type": "range", "id": "arrow_size", "min": 28, "max": 72, "step": 2, "unit": "px", "label": "Arrow size", "default": 44 },
+    { "type": "checkbox", "id": "show_pagination_dots", "label": "Show pagination dots", "default": true },
+    { "type": "range", "id": "dots_size", "min": 4, "max": 20, "step": 1, "unit": "px", "label": "Dot size", "default": 7 },
+    { "type": "range", "id": "dots_active_width", "min": 4, "max": 60, "step": 1, "unit": "px", "label": "Active dot width", "default": 24 },
+    { "type": "range", "id": "dots_gap", "min": 0, "max": 30, "step": 1, "unit": "px", "label": "Gap between dots", "default": 6 },
+    { "type": "range", "id": "dots_spacing", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Space above dots", "default": 28 },
+    { "type": "color", "id": "dots_color", "label": "Dot color", "default": "#ffffff" },
+    { "type": "range", "id": "dots_opacity", "min": 10, "max": 100, "step": 5, "unit": "%", "label": "Dot opacity", "default": 90 },
+    { "type": "color", "id": "dots_active_color", "label": "Active dot color", "default": "#d4ff32" },
+
+    { "type": "header", "content": "Card layout" },
+    { "type": "range", "id": "card_min_height", "min": 300, "max": 900, "step": 10, "unit": "px", "label": "Card min height (desktop)", "default": 530 },
+    { "type": "range", "id": "image_width", "min": 20, "max": 60, "step": 1, "unit": "%", "label": "Image width (desktop)", "default": 36 },
+    { "type": "text", "id": "image_ratio_tablet", "label": "Image aspect ratio (tablet)", "info": "Width / height, e.g. 16 / 9.", "default": "16 / 9" },
+    { "type": "text", "id": "image_ratio_mobile", "label": "Image aspect ratio (mobile)", "info": "Width / height, e.g. 4 / 3.", "default": "4 / 3" },
+    { "type": "range", "id": "image_overlay_height", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Image bottom shade height", "default": 45 },
+    { "type": "range", "id": "image_overlay_opacity", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Image bottom shade opacity", "default": 60 },
+    { "type": "range", "id": "image_title_size", "min": 20, "max": 120, "step": 1, "unit": "px", "label": "Image title size (desktop)", "default": 56 },
+    { "type": "range", "id": "image_title_size_mobile", "min": 16, "max": 80, "step": 1, "unit": "px", "label": "Image title size (mobile)", "default": 40 },
+    { "type": "range", "id": "image_title_line_height", "min": 70, "max": 150, "step": 5, "unit": "%", "label": "Image title line height", "default": 90 },
+    { "type": "range", "id": "image_title_padding", "min": 0, "max": 100, "step": 1, "unit": "px", "label": "Image title inset (desktop)", "default": 38 },
+    { "type": "range", "id": "image_title_padding_mobile", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Image title inset (mobile)", "default": 20 },
+    { "type": "range", "id": "content_padding_x", "min": 0, "max": 100, "step": 1, "unit": "px", "label": "Content side padding (desktop)", "default": 42 },
+    { "type": "range", "id": "content_padding_x_mobile", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Content side padding (mobile)", "default": 20 },
+    { "type": "range", "id": "content_padding_y", "min": 0, "max": 100, "step": 1, "unit": "px", "label": "Content top/bottom padding (desktop)", "default": 40 },
+    { "type": "range", "id": "content_padding_y_mobile", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Content top/bottom padding (mobile)", "default": 24 },
+
+    { "type": "header", "content": "Card intro" },
+    { "type": "range", "id": "eyebrow_size", "min": 10, "max": 40, "step": 1, "unit": "px", "label": "Eyebrow size (desktop)", "default": 18 },
+    { "type": "range", "id": "eyebrow_size_mobile", "min": 10, "max": 32, "step": 1, "unit": "px", "label": "Eyebrow size (mobile)", "default": 15 },
+    {
+      "type": "select",
+      "id": "eyebrow_weight",
+      "label": "Eyebrow weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    { "type": "range", "id": "eyebrow_letter_spacing", "min": -5, "max": 30, "step": 1, "label": "Eyebrow letter spacing", "info": "In 1/100 em.", "default": 2 },
+    { "type": "range", "id": "eyebrow_title_gap", "min": -10, "max": 40, "step": 1, "unit": "px", "label": "Gap eyebrow / title", "default": 4 },
+    { "type": "range", "id": "title_size", "min": 20, "max": 100, "step": 1, "unit": "px", "label": "Title size (desktop)", "default": 46 },
+    { "type": "range", "id": "title_size_mobile", "min": 16, "max": 70, "step": 1, "unit": "px", "label": "Title size (mobile)", "default": 32 },
+    { "type": "range", "id": "title_description_gap", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Gap title / description", "default": 16 },
+    { "type": "range", "id": "description_size", "min": 10, "max": 30, "step": 1, "unit": "px", "label": "Description size (desktop)", "default": 16 },
+    { "type": "range", "id": "description_size_mobile", "min": 10, "max": 24, "step": 1, "unit": "px", "label": "Description size (mobile)", "default": 15 },
+    {
+      "type": "select",
+      "id": "description_weight",
+      "label": "Description weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" }
+      ],
+      "default": "500"
+    },
+    { "type": "range", "id": "description_line_height", "min": 90, "max": 180, "step": 5, "unit": "%", "label": "Description line height", "default": 105 },
+    { "type": "range", "id": "divider_spacing", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Space around divider (desktop)", "default": 24 },
+    { "type": "range", "id": "divider_spacing_mobile", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Space around divider (mobile)", "default": 26 },
+    { "type": "range", "id": "divider_width", "min": 1, "max": 4, "step": 1, "unit": "px", "label": "Divider thickness", "default": 1 },
+    { "type": "range", "id": "columns_gap", "min": 0, "max": 160, "step": 2, "unit": "px", "label": "Gap around column divider (desktop)", "default": 66 },
+    { "type": "range", "id": "columns_gap_mobile", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Gap ratings / specs (mobile & tablet)", "default": 28 },
+
+    { "type": "header", "content": "Cut-resistance ratings" },
+    { "type": "text", "id": "rating_prefix", "label": "Rating prefix", "default": "A" },
+    { "type": "range", "id": "rating_max_level", "min": 1, "max": 12, "step": 1, "label": "Max level", "default": 9 },
+    { "type": "range", "id": "ticks_per_level", "min": 1, "max": 6, "step": 1, "label": "Bar ticks per level", "default": 3 },
+    { "type": "range", "id": "rating_value_size", "min": 16, "max": 90, "step": 1, "unit": "px", "label": "Rating value size (desktop)", "default": 40 },
+    { "type": "range", "id": "rating_value_size_mobile", "min": 16, "max": 70, "step": 1, "unit": "px", "label": "Rating value size (mobile)", "default": 34 },
+    { "type": "range", "id": "rating_value_label_gap", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Gap value / label", "default": 14 },
+    { "type": "range", "id": "rating_label_size", "min": 10, "max": 36, "step": 1, "unit": "px", "label": "Rating label size (desktop)", "default": 18 },
+    { "type": "range", "id": "rating_label_size_mobile", "min": 10, "max": 28, "step": 1, "unit": "px", "label": "Rating label size (mobile)", "default": 15 },
+    {
+      "type": "select",
+      "id": "rating_label_weight",
+      "label": "Rating label weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "500"
+    },
+    { "type": "range", "id": "rating_label_letter_spacing", "min": -5, "max": 30, "step": 1, "label": "Rating label letter spacing", "info": "In 1/100 em.", "default": 2 },
+    { "type": "range", "id": "rating_bar_gap", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Gap label / bar", "default": 12 },
+    { "type": "range", "id": "ratings_gap", "min": 0, "max": 100, "step": 1, "unit": "px", "label": "Gap between ratings (desktop)", "default": 44 },
+    { "type": "range", "id": "ratings_gap_mobile", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Gap between rating rows (mobile)", "default": 24 },
+    {
+      "type": "select",
+      "id": "ratings_columns_mobile",
+      "label": "Rating columns (mobile)",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    { "type": "range", "id": "ratings_column_gap_mobile", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Gap between rating columns (mobile)", "default": 20 },
+    { "type": "range", "id": "bar_width", "min": 100, "max": 500, "step": 4, "unit": "px", "label": "Bar width (desktop)", "info": "Mobile bar fills the column.", "default": 256 },
+    { "type": "range", "id": "bar_height", "min": 6, "max": 60, "step": 1, "unit": "px", "label": "Bar height (desktop)", "default": 22 },
+    { "type": "range", "id": "bar_height_mobile", "min": 6, "max": 60, "step": 1, "unit": "px", "label": "Bar height (mobile)", "default": 18 },
+    { "type": "range", "id": "tick_width", "min": 1, "max": 10, "step": 1, "unit": "px", "label": "Tick width", "default": 2 },
+    { "type": "color", "id": "tick_start_color", "label": "Filled tick color (bar start)", "default": "#86cf6f" },
+    { "type": "color", "id": "tick_end_color", "label": "Filled tick color (bar end)", "default": "#e6f04a" },
+    { "type": "color", "id": "tick_inactive_color", "label": "Empty tick color", "default": "#6b6e74" },
+
+    { "type": "header", "content": "Specs & features" },
+    { "type": "range", "id": "spec_title_size", "min": 16, "max": 90, "step": 1, "unit": "px", "label": "Spec title size (desktop)", "default": 40 },
+    { "type": "range", "id": "spec_title_size_mobile", "min": 16, "max": 70, "step": 1, "unit": "px", "label": "Spec title size (mobile)", "default": 30 },
+    { "type": "range", "id": "spec_title_value_gap", "min": -10, "max": 30, "step": 1, "unit": "px", "label": "Gap spec title / value", "default": 4 },
+    { "type": "range", "id": "spec_value_size", "min": 10, "max": 36, "step": 1, "unit": "px", "label": "Spec value size (desktop)", "default": 18 },
+    { "type": "range", "id": "spec_value_size_mobile", "min": 10, "max": 28, "step": 1, "unit": "px", "label": "Spec value size (mobile)", "default": 15 },
+    {
+      "type": "select",
+      "id": "spec_value_weight",
+      "label": "Spec value weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    { "type": "range", "id": "spec_value_letter_spacing", "min": -5, "max": 30, "step": 1, "label": "Spec value letter spacing", "info": "In 1/100 em.", "default": 3 },
+    { "type": "range", "id": "specs_gap", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Gap between specs (desktop)", "default": 22 },
+    { "type": "range", "id": "specs_gap_mobile", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Gap between specs (mobile)", "default": 20 },
+    { "type": "range", "id": "logo_height", "min": 20, "max": 120, "step": 1, "unit": "px", "label": "Logo height (desktop)", "default": 54 },
+    { "type": "range", "id": "logo_height_mobile", "min": 16, "max": 100, "step": 1, "unit": "px", "label": "Logo height (mobile)", "default": 44 },
+    { "type": "range", "id": "logos_gap", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Gap between logos", "default": 22 },
+    { "type": "range", "id": "features_title_gap", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Gap features title / list", "default": 22 },
+    { "type": "range", "id": "feature_icon_size", "min": 16, "max": 80, "step": 1, "unit": "px", "label": "Feature icon size (desktop)", "default": 34 },
+    { "type": "range", "id": "feature_icon_size_mobile", "min": 16, "max": 60, "step": 1, "unit": "px", "label": "Feature icon size (mobile)", "default": 28 },
+    { "type": "range", "id": "feature_icon_gap", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Gap icon / text", "default": 12 },
+    { "type": "range", "id": "feature_text_size", "min": 10, "max": 30, "step": 1, "unit": "px", "label": "Feature text size (desktop)", "default": 17 },
+    { "type": "range", "id": "feature_text_size_mobile", "min": 10, "max": 24, "step": 1, "unit": "px", "label": "Feature text size (mobile)", "default": 14 },
+    {
+      "type": "select",
+      "id": "feature_text_weight",
+      "label": "Feature text weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" }
+      ],
+      "default": "500"
+    },
+    { "type": "range", "id": "feature_letter_spacing", "min": -5, "max": 30, "step": 1, "label": "Feature letter spacing", "info": "In 1/100 em.", "default": 3 },
+    {
+      "type": "select",
+      "id": "features_columns_mobile",
+      "label": "Feature columns (mobile & tablet)",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    { "type": "range", "id": "features_row_gap", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Features row gap (desktop)", "default": 22 },
+    { "type": "range", "id": "features_row_gap_mobile", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Features row gap (mobile)", "default": 14 },
+    { "type": "range", "id": "features_column_gap", "min": 0, "max": 100, "step": 1, "unit": "px", "label": "Features column gap (desktop)", "default": 40 },
+    { "type": "range", "id": "features_column_gap_mobile", "min": 0, "max": 60, "step": 1, "unit": "px", "label": "Features column gap (mobile)", "default": 12 },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#16181d" },
+    { "type": "color", "id": "card_background", "label": "Card background", "default": "#1f2227" },
+    { "type": "color", "id": "accent_color", "label": "Accent (tabs, eyebrow, values, ticks, icons)", "default": "#d4ff32" },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Card title color", "default": "#ffffff" },
+    { "type": "color", "id": "body_color", "label": "Description / feature text color", "default": "#d2d3d5" },
+    { "type": "color", "id": "image_title_color", "label": "Image title color", "default": "#ffffff" },
+    { "type": "color", "id": "divider_color", "label": "Divider color", "default": "#4a4d53" },
+
+    { "type": "header", "content": "Section" },
+    {
+      "type": "select",
+      "id": "container_size",
+      "label": "Container size",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "page-width", "label": "Page width" },
+        { "value": "full-screen", "label": "Full screen" }
+      ],
+      "default": "full-screen"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme_variant",
+      "options": [
+        { "value": "default", "label": "Use default color scheme" },
+        { "value": "own", "label": "Choose section color scheme" }
+      ],
+      "default": "default",
+      "label": "Color scheme variant"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "1",
+      "label": "Color scheme",
+      "visible_if": "{{ section.settings.color_scheme_variant == 'own' }}"
+    },
+    {
+      "type": "select",
+      "id": "section_spacing_top",
+      "label": "Top spacing",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "xxxs", "label": "XXXS" },
+        { "value": "xxs", "label": "XXS" },
+        { "value": "xs", "label": "XS" },
+        { "value": "s", "label": "S" },
+        { "value": "m", "label": "M" },
+        { "value": "l", "label": "L" },
+        { "value": "xl", "label": "XL" },
+        { "value": "xxl", "label": "XXL" },
+        { "value": "xxxl", "label": "XXXL" }
+      ],
+      "default": "m"
+    },
+    {
+      "type": "select",
+      "id": "section_spacing_bottom",
+      "label": "Bottom spacing",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "xxxs", "label": "XXXS" },
+        { "value": "xxs", "label": "XXS" },
+        { "value": "xs", "label": "XS" },
+        { "value": "s", "label": "S" },
+        { "value": "m", "label": "M" },
+        { "value": "l", "label": "L" },
+        { "value": "xl", "label": "XL" },
+        { "value": "xxl", "label": "XXL" },
+        { "value": "xxxl", "label": "XXXL" }
+      ],
+      "default": "m"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Tier slide",
+      "settings": [
+        { "type": "text", "id": "tab_label", "label": "Tab label", "info": "Slides with the same label share one tab.", "default": "ELITE" },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "image_alt", "label": "Image alt text" },
+        {
+          "type": "select",
+          "id": "image_focal_point",
+          "label": "Image focus",
+          "options": [
+            { "value": "object-position: center center;", "label": "Center" },
+            { "value": "object-position: center top;", "label": "Top" },
+            { "value": "object-position: center bottom;", "label": "Bottom" },
+            { "value": "object-position: left center;", "label": "Left" },
+            { "value": "object-position: right center;", "label": "Right" }
+          ],
+          "default": "object-position: center center;"
+        },
+        { "type": "richtext", "id": "image_title", "label": "Image title", "default": "<p>Elite<br>Battlegear</p>" },
+
+        { "type": "header", "content": "Intro" },
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "PRO-LEVEL FOCUS" },
+        { "type": "text", "id": "title", "label": "Title", "default": "REFINED AND PREMIUM" },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "<p>Some players want options. Elite players want the best. Our premium line is offered in just three pro styles, each one designed with the focus and polish of the professional game. Complete the set with the matching Elite Legging.</p>"
+        },
+
+        { "type": "header", "content": "Cut-resistance ratings" },
+        { "type": "range", "id": "rating_1_level", "min": 0, "max": 12, "step": 1, "label": "Rating 1 level", "default": 9 },
+        { "type": "text", "id": "rating_1_label", "label": "Rating 1 label", "default": "NECK" },
+        { "type": "text", "id": "rating_1_sublabel", "label": "Rating 1 second line", "default": "CUT-RESISTANCE" },
+        { "type": "range", "id": "rating_2_level", "min": 0, "max": 12, "step": 1, "label": "Rating 2 level", "default": 9 },
+        { "type": "text", "id": "rating_2_label", "label": "Rating 2 label", "default": "CLAVICLE" },
+        { "type": "text", "id": "rating_2_sublabel", "label": "Rating 2 second line", "default": "CUT-RESISTANCE" },
+        { "type": "range", "id": "rating_3_level", "min": 0, "max": 12, "step": 1, "label": "Rating 3 level", "default": 7 },
+        { "type": "text", "id": "rating_3_label", "label": "Rating 3 label", "default": "WRIST" },
+        { "type": "text", "id": "rating_3_sublabel", "label": "Rating 3 second line", "default": "CUT-RESISTANCE" },
+
+        { "type": "header", "content": "Specs" },
+        { "type": "text", "id": "spec_1_title", "label": "Spec 1 title", "default": "COLLAR CLOSURE" },
+        { "type": "text", "id": "spec_1_value", "label": "Spec 1 value", "default": "STRETCH PROCURVE™ (VELCRO-FREE)" },
+        { "type": "text", "id": "spec_2_title", "label": "Spec 2 title", "default": "CERTIFICATIONS" },
+        { "type": "text", "id": "spec_2_value", "label": "Spec 2 value", "default": "HECC & CSA CERTIFIED" },
+        { "type": "image_picker", "id": "logo_1", "label": "Spec 2 logo 1" },
+        { "type": "image_picker", "id": "logo_2", "label": "Spec 2 logo 2" },
+        { "type": "image_picker", "id": "logo_3", "label": "Spec 2 logo 3" },
+
+        { "type": "header", "content": "Features" },
+        { "type": "text", "id": "features_title", "label": "Features title", "default": "FEATURES" },
+        {
+          "type": "select",
+          "id": "feature_1_icon",
+          "label": "Feature 1 icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "stretch", "label": "Stretch" },
+            { "value": "wicking", "label": "Wicking" },
+            { "value": "thermo", "label": "Thermo" },
+            { "value": "antimicrobial", "label": "Antimicrobial" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "feather", "label": "Lightweight" }
+          ],
+          "default": "stretch"
+        },
+        { "type": "image_picker", "id": "feature_1_image", "label": "Feature 1 custom icon", "info": "Overrides the icon above." },
+        { "type": "richtext", "id": "feature_1_text", "label": "Feature 1 text", "default": "<p>4-way stretch<br>fabric</p>" },
+        {
+          "type": "select",
+          "id": "feature_2_icon",
+          "label": "Feature 2 icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "stretch", "label": "Stretch" },
+            { "value": "wicking", "label": "Wicking" },
+            { "value": "thermo", "label": "Thermo" },
+            { "value": "antimicrobial", "label": "Antimicrobial" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "feather", "label": "Lightweight" }
+          ],
+          "default": "wicking"
+        },
+        { "type": "image_picker", "id": "feature_2_image", "label": "Feature 2 custom icon" },
+        { "type": "richtext", "id": "feature_2_text", "label": "Feature 2 text", "default": "<p>Full body<br>wicking mesh</p>" },
+        {
+          "type": "select",
+          "id": "feature_3_icon",
+          "label": "Feature 3 icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "stretch", "label": "Stretch" },
+            { "value": "wicking", "label": "Wicking" },
+            { "value": "thermo", "label": "Thermo" },
+            { "value": "antimicrobial", "label": "Antimicrobial" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "feather", "label": "Lightweight" }
+          ],
+          "default": "thermo"
+        },
+        { "type": "image_picker", "id": "feature_3_image", "label": "Feature 3 custom icon" },
+        { "type": "richtext", "id": "feature_3_text", "label": "Feature 3 text", "default": "<p>Professional<br>thermo regulation</p>" },
+        {
+          "type": "select",
+          "id": "feature_4_icon",
+          "label": "Feature 4 icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "stretch", "label": "Stretch" },
+            { "value": "wicking", "label": "Wicking" },
+            { "value": "thermo", "label": "Thermo" },
+            { "value": "antimicrobial", "label": "Antimicrobial" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "feather", "label": "Lightweight" }
+          ],
+          "default": "antimicrobial"
+        },
+        { "type": "image_picker", "id": "feature_4_image", "label": "Feature 4 custom icon" },
+        { "type": "richtext", "id": "feature_4_text", "label": "Feature 4 text", "default": "<p>Antimicrobial<br>anti-odor</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Baselayer lineup",
+      "blocks": [
+        {
+          "type": "tier",
+          "settings": {
+            "tab_label": "ESSENTIAL",
+            "image_title": "<p>Essential<br>Battlegear</p>",
+            "eyebrow": "EVERYDAY PROTECTION",
+            "title": "BUILT FOR EVERY PLAYER",
+            "rating_1_level": 7,
+            "rating_2_level": 5,
+            "rating_3_level": 5
+          }
+        },
+        {
+          "type": "tier",
+          "settings": {
+            "tab_label": "ELEVATE",
+            "image_title": "<p>Elevate<br>Battlegear</p>",
+            "eyebrow": "STEP UP YOUR GAME",
+            "title": "MORE PROTECTION, MORE STYLE",
+            "rating_1_level": 9,
+            "rating_2_level": 7,
+            "rating_3_level": 7
+          }
+        },
+        { "type": "tier", "settings": { "tab_label": "ELITE" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
