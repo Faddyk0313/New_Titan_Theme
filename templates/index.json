@@ -514,7 +514,7 @@
         "description_line_height": 105,
         "divider_spacing": 24,
         "divider_spacing_mobile": 26,
-        "divider_width": 1,
+        "divider_width": 2,
         "columns_gap": 66,
         "columns_gap_mobile": 28,
         "rating_prefix": "A",
