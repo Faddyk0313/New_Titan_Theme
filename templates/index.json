@@ -551,7 +551,7 @@
         "logo_height": 60,
         "logo_height_mobile": 54,
         "logos_gap": 22,
-        "features_title_gap": 22,
+        "features_title_gap": 10,
         "feature_icon_size": 44,
         "feature_icon_size_mobile": 32,
         "feature_icon_gap": 8,
