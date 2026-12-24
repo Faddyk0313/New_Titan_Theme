@@ -614,6 +614,93 @@
       width: 40%;
       height: 40%;
     }
+
+    /* TBG custom code — phones only: eyebrow sits on the image instead of in the content. */
+    .section-{{ section.id }} .bll__image-title .bll__eyebrow--media {
+      display: none;
+    }
+
+    /* --- Compact phone layout ---------------------------------------------- */
+    /* TBG custom code — phones only: whole slide fits about one screen. */
+    @media screen and (max-width: 767.98px) {
+      .section-{{ section.id }} {
+        --bll-header-pad: 16px;
+        --bll-tab-h: 36px;
+        --bll-image-title-pad: 16px;
+        --bll-bar-h: 14px;
+        --bll-logo-h: 38px;
+        --bll-feature-icon: 32px;
+        --bll-feature-row-gap: 10px;
+      }
+
+      .section-{{ section.id }} .bll__tab {
+        border-width: 1px;
+      }
+
+      .section-{{ section.id }} .bll__media::after {
+        height: 75%;
+      }
+
+      /* TBG custom code — short crop: "Center" focus shifts up so faces stay in
+         frame; other focus choices are kept. Beats the inline style. */
+      .section-{{ section.id }} .bll__image[style*='center center'] {
+        object-position: center 15% !important;
+      }
+
+      .section-{{ section.id }} .bll__image-title {
+        inset-block-end: 12px;
+      }
+
+      .section-{{ section.id }} .bll__image-title .bll__eyebrow--media {
+        display: block;
+        margin-block-start: 4px;
+      }
+
+      .section-{{ section.id }} .bll__content > .bll__eyebrow,
+      .section-{{ section.id }} .bll__title {
+        display: none;
+      }
+
+      .section-{{ section.id }} .bll__desc {
+        margin-block-start: 0;
+        line-height: 1.3;
+      }
+
+      .section-{{ section.id }} .bll__rule {
+        border-block-start-width: 1px;
+      }
+
+      .section-{{ section.id }} .bll__col-rule {
+        height: 1px;
+      }
+
+      .section-{{ section.id }} .bll__rating-head {
+        gap: 8px;
+        margin-block-end: 7px;
+      }
+
+      .section-{{ section.id }} .bll__rating-label {
+        line-height: 1.1;
+      }
+
+      .section-{{ section.id }} .bll__spec-value {
+        margin-block-start: 4px;
+      }
+
+      .section-{{ section.id }} .bll__features {
+        grid-template-columns: repeat(2, auto);
+        margin-block-start: 10px;
+      }
+
+      .section-{{ section.id }} .bll__feature {
+        letter-spacing: 0.01em;
+        line-height: 1.15;
+      }
+
+      .section-{{ section.id }} .bll__dots {
+        margin-block-start: 10px;
+      }
+    }
   {% endstyle %}
 {% endcapture %}
 
@@ -713,8 +800,14 @@
                       {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
                     {%- endif -%}
 
-                    {%- if b.image_title != blank -%}
-                      <div class='bll__image-title'>{{ b.image_title }}</div>
+                    {%- comment -%}TBG custom code — eyebrow repeated here for phones; CSS shows one at a time{%- endcomment -%}
+                    {%- if b.image_title != blank or b.eyebrow != blank -%}
+                      <div class='bll__image-title'>
+                        {{ b.image_title }}
+                        {%- if b.eyebrow != blank -%}
+                          <p class='bll__eyebrow bll__eyebrow--media'>{{ b.eyebrow }}</p>
+                        {%- endif -%}
+                      </div>
                     {%- endif -%}
                   </div>
 
@@ -1079,8 +1172,8 @@
       "type": "text",
       "id": "image_ratio_mobile",
       "label": "Image aspect ratio (mobile)",
-      "info": "Width / height, e.g. 4 / 3.",
-      "default": "4 / 3"
+      "info": "Width / height, e.g. 16 / 7.",
+      "default": "16 / 7"
     },
     {
       "type": "range",
@@ -1114,7 +1207,7 @@
       "step": 1,
       "unit": "px",
       "label": "Heading (mobile)",
-      "default": 36
+      "default": 30
     },
     {
       "type": "range",
@@ -1134,7 +1227,7 @@
       "step": 1,
       "unit": "px",
       "label": "Tab text (mobile)",
-      "default": 13
+      "default": 14
     },
     {
       "type": "range",
@@ -1154,7 +1247,7 @@
       "step": 1,
       "unit": "px",
       "label": "Image title (mobile)",
-      "default": 40
+      "default": 34
     },
     {
       "type": "range",
@@ -1174,7 +1267,7 @@
       "step": 1,
       "unit": "px",
       "label": "Eyebrow (mobile)",
-      "default": 14
+      "default": 15
     },
     {
       "type": "range",
@@ -1193,7 +1286,8 @@
       "max": 70,
       "step": 1,
       "unit": "px",
-      "label": "Slide title (mobile)",
+      "label": "Slide title (tablet)",
+      "info": "Slide title is hidden on phones to keep the slide short.",
       "default": 32
     },
     {
@@ -1214,7 +1308,7 @@
       "step": 1,
       "unit": "px",
       "label": "Description (mobile)",
-      "default": 20
+      "default": 15
     },
     {
       "type": "range",
@@ -1234,7 +1328,7 @@
       "step": 1,
       "unit": "px",
       "label": "Rating value (A9) (mobile)",
-      "default": 34
+      "default": 30
     },
     {
       "type": "range",
@@ -1254,7 +1348,7 @@
       "step": 1,
       "unit": "px",
       "label": "Rating label (mobile)",
-      "default": 14
+      "default": 13
     },
     {
       "type": "range",
@@ -1274,7 +1368,7 @@
       "step": 1,
       "unit": "px",
       "label": "Spec title (mobile)",
-      "default": 30
+      "default": 23
     },
     {
       "type": "range",
@@ -1294,7 +1388,7 @@
       "step": 1,
       "unit": "px",
       "label": "Spec value (mobile)",
-      "default": 15
+      "default": 14
     },
     {
       "type": "range",
@@ -1314,7 +1408,7 @@
       "step": 1,
       "unit": "px",
       "label": "Feature text (mobile)",
-      "default": 12
+      "default": 13
     },
     {
       "type": "header",
@@ -1338,7 +1432,7 @@
       "step": 1,
       "unit": "px",
       "label": "Gap heading / tabs (mobile)",
-      "default": 24
+      "default": 16
     },
     {
       "type": "range",
@@ -1358,7 +1452,7 @@
       "step": 1,
       "unit": "px",
       "label": "Gap tabs / slides (mobile)",
-      "default": 20
+      "default": 16
     },
     {
       "type": "range",
@@ -1378,7 +1472,7 @@
       "step": 1,
       "unit": "px",
       "label": "Content side padding (mobile)",
-      "default": 20
+      "default": 16
     },
     {
       "type": "range",
@@ -1398,7 +1492,7 @@
       "step": 1,
       "unit": "px",
       "label": "Content top/bottom padding (mobile)",
-      "default": 24
+      "default": 16
     },
     {
       "type": "range",
@@ -1418,7 +1512,7 @@
       "step": 1,
       "unit": "px",
       "label": "Space around dividers (mobile)",
-      "default": 26
+      "default": 14
     },
     {
       "type": "range",
@@ -1438,7 +1532,7 @@
       "step": 1,
       "unit": "px",
       "label": "Gap ratings / specs (mobile)",
-      "default": 28
+      "default": 15
     },
     {
       "type": "range",
@@ -1458,7 +1552,7 @@
       "step": 1,
       "unit": "px",
       "label": "Gap between ratings (mobile)",
-      "default": 20
+      "default": 14
     },
     {
       "type": "range",
@@ -1478,7 +1572,7 @@
       "step": 1,
       "unit": "px",
       "label": "Gap between specs (mobile)",
-      "default": 20
+      "default": 14
     },
     {
       "type": "header",
